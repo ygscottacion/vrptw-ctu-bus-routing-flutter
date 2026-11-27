@@ -4,19 +4,21 @@ from app.core.config import settings
 
 SQLALCHEMY_DATABASE_URL = settings.assemble_db_connection()
 
-from sqlalchemy.pool import StaticPool
+if (
+    settings.ENVIRONMENT.lower() in {"production", "prod"}
+    and SQLALCHEMY_DATABASE_URL.lower().startswith("sqlite")
+):
+    raise RuntimeError(
+        "Production must use the shared PostgreSQL database; SQLite is only supported for local development and tests."
+    )
 
-try:
-    engine = create_engine(
-        SQLALCHEMY_DATABASE_URL,
-        pool_pre_ping=True,
-    )
-except Exception:
-    engine = create_engine(
-        "sqlite:///:memory:",
-        connect_args={"check_same_thread": False},
-        poolclass=StaticPool,
-    )
+# Do not silently replace a failed PostgreSQL configuration with an empty
+# in-memory SQLite database. That made /health look successful while all real
+# application tables (profiles, locations, tickets, etc.) were missing.
+engine = create_engine(
+    SQLALCHEMY_DATABASE_URL,
+    pool_pre_ping=True,
+)
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 

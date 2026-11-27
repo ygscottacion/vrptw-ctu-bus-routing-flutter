@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
 from app.api.v1.api import api_router
@@ -26,8 +26,10 @@ app.include_router(api_router, prefix=settings.API_V1_STR)
 
 from sqlalchemy import text
 from sqlalchemy.orm import Session
-from fastapi import Depends
 from app.core.database import get_db
+import logging
+
+logger = logging.getLogger(__name__)
 
 @app.get("/")
 def root():
@@ -40,10 +42,28 @@ def root():
 def health_check(db: Session = Depends(get_db)):
     try:
         db.execute(text("SELECT 1"))
-        return {"status": "ok", "database": "connected", "provider": "Supabase Cloud"}
-    except Exception as e:
-        return {"status": "error", "database": str(e)}
+        from app.core.database import engine
+        return {
+            "status": "ok",
+            "database": "connected",
+            "dialect": engine.dialect.name,
+        }
+    except Exception as exc:
+        logger.exception("Database health check failed")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Database unavailable",
+        ) from exc
 
 @app.get("/ready")
-def readiness_check():
-    return {"status": "ready"}
+def readiness_check(db: Session = Depends(get_db)):
+    try:
+        db.execute(text("SELECT 1"))
+        from app.core.database import engine
+        return {"status": "ready", "dialect": engine.dialect.name}
+    except Exception as exc:
+        logger.exception("Database readiness check failed")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Database unavailable",
+        ) from exc
