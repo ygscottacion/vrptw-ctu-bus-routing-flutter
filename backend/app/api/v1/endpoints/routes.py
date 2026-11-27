@@ -71,19 +71,20 @@ def verify_cron_secret(x_cron_secret: Optional[str] = Header(None, alias="X-Cron
 
 
 def _create_and_run_job(request_in: RouteGenerateRequest, db: Session) -> dict[str, Any]:
-    # 1. Check cutoff deadline (Job only allowed after 22:00 cutoff on D-1)
-    now_vn = datetime.datetime.now(VN_TZ)
-    cutoff_dt = datetime.datetime.combine(
-        request_in.service_date - datetime.timedelta(days=1),
-        datetime.time(hour=22, minute=0, second=0),
-        tzinfo=VN_TZ,
-    )
-
-    if now_vn < cutoff_dt:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Chỉ có thể chạy job sinh tuyến sau mốc deadline 22:00 (giờ Việt Nam) của ngày trước ngày chạy.",
+    # 1. Optional cutoff deadline (Job only allowed after 22:00 cutoff on D-1)
+    if settings.ROUTE_GENERATION_DEADLINE_ENABLED:
+        now_vn = datetime.datetime.now(VN_TZ)
+        cutoff_dt = datetime.datetime.combine(
+            request_in.service_date - datetime.timedelta(days=1),
+            datetime.time(hour=22, minute=0, second=0),
+            tzinfo=VN_TZ,
         )
+
+        if now_vn < cutoff_dt:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Chỉ có thể chạy job sinh tuyến sau mốc deadline 22:00 (giờ Việt Nam) của ngày trước ngày chạy.",
+            )
 
     # 2. Check Depot
     depot = db.query(Location).filter(Location.id == request_in.depot_location_id).first()

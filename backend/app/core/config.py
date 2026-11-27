@@ -28,6 +28,10 @@ class Settings(BaseSettings):
     # Environment Settings
     ENVIRONMENT: str = "development"
 
+    # Temporarily allow route generation at any time for algorithm benchmarking.
+    # Set ROUTE_GENERATION_DEADLINE_ENABLED=true to restore the 22:00 D-1 cutoff.
+    ROUTE_GENERATION_DEADLINE_ENABLED: bool = False
+
     # Google Routes API Settings
     GOOGLE_ROUTES_API_KEY: str = ""
 
