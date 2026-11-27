@@ -13,6 +13,7 @@ from app.models.idempotency_key import IdempotencyKey
 from app.schemas.ticket import TicketReserveRequest, TicketResponse
 from app.api.v1.endpoints.tickets import validate_booking_deadline
 from app.core.idempotency import save_idempotency_key
+from app.core.config import settings
 from app.services.ticket_code import generate_ticket_code
 
 logger = logging.getLogger(__name__)
@@ -53,7 +54,10 @@ def purchase_ticket(
     5. Trừ 7,000 VNĐ, tạo vé, ghi 1 dòng wallet_transactions và lưu idempotency_keys trong CÙNG 1 TRANSACTION.
     """
     # 1. Check deadline
-    validate_booking_deadline(ticket_in.service_date)
+    validate_booking_deadline(
+        ticket_in.service_date,
+        enforce_cutoff=settings.TICKET_BOOKING_DEADLINE_ENABLED,
+    )
 
     # 2. Check location
     location = db.query(Location).filter(Location.id == ticket_in.pickup_location_id).first()

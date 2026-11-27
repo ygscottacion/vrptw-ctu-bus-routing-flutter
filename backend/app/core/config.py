@@ -32,6 +32,10 @@ class Settings(BaseSettings):
     # Set ROUTE_GENERATION_DEADLINE_ENABLED=true to restore the 22:00 D-1 cutoff.
     ROUTE_GENERATION_DEADLINE_ENABLED: bool = False
 
+    # Temporarily allow future-date ticket purchases before the 22:00 D-1 cutoff.
+    # Set TICKET_BOOKING_DEADLINE_ENABLED=true to restore the purchase cutoff.
+    TICKET_BOOKING_DEADLINE_ENABLED: bool = False
+
     # Google Routes API Settings
     GOOGLE_ROUTES_API_KEY: str = ""
 

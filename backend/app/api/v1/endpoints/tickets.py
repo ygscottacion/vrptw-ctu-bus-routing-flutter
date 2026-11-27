@@ -8,6 +8,7 @@ from sqlalchemy.exc import IntegrityError
 
 from app.api import deps
 from app.core.idempotency import process_idempotency_key, save_idempotency_key
+from app.core.config import settings
 from app.models.profile import Profile
 from app.models.location import Location
 from app.models.vehicle import Vehicle
@@ -19,7 +20,11 @@ router = APIRouter()
 from app.core.timezone import VN_TZ
 
 
-def validate_booking_deadline(service_date: datetime.date) -> None:
+def validate_booking_deadline(
+    service_date: datetime.date,
+    *,
+    enforce_cutoff: bool = True,
+) -> None:
     """
     Validates cutoff deadline at 22:00 Asia/Ho_Chi_Minh on (service_date - 1 day).
     Rejects past service dates or requests made after 22:00 on D-1.
@@ -39,7 +44,7 @@ def validate_booking_deadline(service_date: datetime.date) -> None:
         tzinfo=VN_TZ,
     )
 
-    if now_vn >= cutoff_dt:
+    if enforce_cutoff and now_vn >= cutoff_dt:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Đã quá hạn đặt vé 22:00 (giờ Việt Nam) của ngày trước ngày chạy.",
