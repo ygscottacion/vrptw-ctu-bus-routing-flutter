@@ -59,7 +59,7 @@ def reserve_ticket(
     current_profile: Profile = Depends(deps.get_current_student),
 ) -> Any:
     """
-    Đặt mua vé xe buýt (trừ 7,000 VNĐ từ ví) theo ngày, ca, chiều và trạm đón.
+    Đặt vé xe buýt miễn phí theo ngày, ca, chiều và trạm đón.
     Chỉ áp dụng trước 22:00 (Asia/Ho_Chi_Minh) ngày hôm trước.
     Bảo vệ bằng Idempotency Key chống đặt trùng.
     """
@@ -110,7 +110,7 @@ def cancel_ticket(
     current_profile: Profile = Depends(deps.get_current_student),
 ) -> Any:
     """
-    Hủy vé trước deadline 22:00 ngày D-1 và hoàn lại 7,000 VNĐ vào ví.
+    Hủy vé miễn phí trước deadline 22:00 ngày D-1.
     Chỉ cho phép hủy vé ở trạng thái PAID_PENDING_ROUTE (hoặc RESERVED).
     """
     endpoint = f"/api/v1/tickets/{ticket_id}/cancel"
@@ -147,8 +147,10 @@ def cancel_ticket(
 
     validate_booking_deadline(ticket.service_date)
 
-    from app.services.wallet_service import refund_ticket
-    refund_ticket(db, ticket.id, reason="user_cancelled_before_deadline")
+    ticket.status = TicketStatus.CANCELLED
+    ticket.route_id = None
+    db.commit()
+    db.refresh(ticket)
 
     response_schema = TicketResponse.model_validate(ticket)
     response_dict = response_schema.model_dump(mode="json")
@@ -238,7 +240,7 @@ def verify_ticket_qr(
     if ticket.status in (TicketStatus.CANCELLED, TicketStatus.REFUNDED):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Vé này đã bị hủy hoặc hoàn tiền.",
+            detail="Vé này đã bị hủy.",
         )
 
     if ticket.status != TicketStatus.ASSIGNED or not ticket.route_id:

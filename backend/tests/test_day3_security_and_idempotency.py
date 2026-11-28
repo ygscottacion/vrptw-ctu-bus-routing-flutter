@@ -4,7 +4,7 @@ test_day3_security_and_idempotency.py — Comprehensive Unit & Integration Tests
 Covers:
 - Group A: Route State Machine transitions (pending->start->end = 200, completed->start = 409, pending->end = 409)
 - Group B: Route Ownership Guard (D2 start/end on D1's route = 403, state unchanged)
-- Group C: Idempotency & Ticket Purchase (Same key 2x = 201 + cached response, balance -7,000 once; same key diff body = 409 Conflict)
+- Group C: Idempotency & Ticket Booking (Same key 2x = 201 + cached response; same key diff body = 409 Conflict)
 """
 import uuid
 import datetime
@@ -172,7 +172,7 @@ def test_group_b_driver_ownership_guard(db_session):
 def test_group_c_atomic_idempotency_ticket_purchase(db_session):
     """
     Xác minh Idempotency Key khi đặt vé:
-    - Mua vé 2 lần với cùng Key: Lần 1 mua thành công (201), ví -7000. Lần 2 trả cached response (201), ví giữ nguyên.
+    - Đặt vé 2 lần với cùng Key: Lần 1 tạo vé, lần 2 trả cached response và không tạo vé trùng.
     - Mua vé với cùng Key nhưng payload khác: Trả 409 Conflict.
     """
     db = db_session
@@ -204,9 +204,9 @@ def test_group_c_atomic_idempotency_ticket_purchase(db_session):
         request_hash=req_hash,
         endpoint="/api/v1/tickets/reserve",
     )
-    assert ticket1.status == TicketStatus.PAID_PENDING_ROUTE
+    assert ticket1.status == TicketStatus.RESERVED
     db.refresh(wallet)
-    assert wallet.balance == 193000
+    assert wallet.balance == 200000
 
     # Lần 2: process_idempotency_key -> trả về existing cached record
     existing2, req_hash2 = process_idempotency_key(
@@ -216,9 +216,9 @@ def test_group_c_atomic_idempotency_ticket_purchase(db_session):
     assert existing2.response_code == 201
     assert existing2.response_body["id"] == str(ticket1.id)
 
-    # Balance check: wallet balance must still be 193,000 (deducted ONCE)
+    # The idempotent booking does not deduct from the legacy wallet.
     db.refresh(wallet)
-    assert wallet.balance == 193000
+    assert wallet.balance == 200000
 
     # Lần 3: process_idempotency_key với payload khác -> 409 Conflict
     req_payload_diff = TicketReserveRequest(

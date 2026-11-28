@@ -336,13 +336,20 @@ def run_route_job_worker(db: Session, job_id: uuid.UUID) -> RouteJob:
                             assigned_ids.add(str(t.id))
                 created_routes.append((route, route_stops, route_tickets))
 
-            # Step 6: Refund any tickets that could not be assigned to a route.
-            from app.services.wallet_service import refund_ticket
+            # Step 6: Cancel tickets that could not be assigned; student bookings are free.
             unassigned_tickets = [t for t in tickets if str(t.id) not in assigned_ids]
             for unassigned_t in unassigned_tickets:
-                # Keep route creation, ticket assignment and any refunds in this
-                # worker transaction so a failed validation rolls everything back.
-                refund_ticket(db, unassigned_t.id, reason="route_worker_failed", commit=False)
+                unassigned_t.status = TicketStatus.CANCELLED
+                unassigned_t.route_id = None
+                from app.services.notification_service import add_notification
+                add_notification(
+                    db,
+                    user_id=unassigned_t.user_id,
+                    event_key=f"ticket_route_unassigned:{unassigned_t.id}",
+                    type="trip",
+                    title="Chưa thể xếp tuyến cho vé",
+                    body="Hệ thống chưa thể xếp tuyến cho chuyến này. Vé đã được hủy, bạn có thể đặt lại hoặc liên hệ hỗ trợ.",
+                )
 
             _validate_route_and_stops(job_id_str, created_routes, len(assigned_ids), str(depot.id))
             job.status, job.error_message = RouteJobStatus.SUCCEEDED, None

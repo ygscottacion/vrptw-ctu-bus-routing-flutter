@@ -11,15 +11,11 @@ from app.models.location import Location
 from app.models.vehicle import Vehicle
 from app.models.ticket import Ticket, TicketStatus
 from app.models.route_job import RouteJob, RouteJobStatus
-from app.models.wallet import Wallet, WalletTransaction, TransactionType
+from app.models.wallet import Wallet, WalletTransaction
 from app.schemas.ticket import TicketReserveRequest
 from app.services.wallet_service import (
-    create_wallet_for_new_account,
     purchase_ticket,
-    refund_ticket,
     expire_ticket_after_trip,
-    TICKET_PRICE_VND,
-    INITIAL_WALLET_BALANCE_VND,
 )
 from app.services.route_worker import run_route_job_worker, RouteStopValidationError
 
@@ -39,7 +35,10 @@ def test_student(db_session):
     db_session.commit()
     db_session.refresh(profile)
 
-    wallet = create_wallet_for_new_account(db_session, profile.id)
+    wallet = Wallet(user_id=profile.id, balance=200000)
+    db_session.add(wallet)
+    db_session.commit()
+    db_session.refresh(wallet)
     return profile, wallet
 
 
@@ -60,7 +59,7 @@ def test_location(db_session):
     return loc
 
 
-# 1. Mua vé thành công -> trừ đúng 7000, ghi 1 transaction purchase, balance_after đúng
+# 1. Đặt vé miễn phí: không trừ số dư và không ghi giao dịch ví
 def test_purchase_ticket_success(db_session, test_student, test_location):
     student, wallet = test_student
     future_date = datetime.date.today() + datetime.timedelta(days=2)
@@ -72,20 +71,17 @@ def test_purchase_ticket_success(db_session, test_student, test_location):
     )
 
     ticket = purchase_ticket(db_session, student.id, req)
-    assert ticket.status == TicketStatus.PAID_PENDING_ROUTE
-    assert wallet.balance == INITIAL_WALLET_BALANCE_VND - TICKET_PRICE_VND  # 193,000
+    assert ticket.status == TicketStatus.RESERVED
+    assert wallet.balance == 200000
 
     txs = db_session.query(WalletTransaction).filter(WalletTransaction.wallet_id == student.id).all()
-    assert len(txs) == 1
-    assert txs[0].type == TransactionType.PURCHASE
-    assert txs[0].amount == TICKET_PRICE_VND
-    assert txs[0].balance_after == 193000
+    assert len(txs) == 0
 
 
-# 2. Mua vé khi số dư ví < 7000 -> từ chối, không tạo vé, không ghi transaction
-def test_purchase_ticket_insufficient_balance(db_session, test_student, test_location):
+# 2. Đặt vé thành công kể cả khi ví cũ có số dư thấp
+def test_purchase_ticket_does_not_require_wallet_balance(db_session, test_student, test_location):
     student, wallet = test_student
-    wallet.balance = 5000  # < 7000
+    wallet.balance = 5000  # A low legacy balance must not block free booking.
     db_session.commit()
 
     future_date = datetime.date.today() + datetime.timedelta(days=2)
@@ -96,16 +92,13 @@ def test_purchase_ticket_insufficient_balance(db_session, test_student, test_loc
         pickup_location_id=test_location.id,
     )
 
-    with pytest.raises(HTTPException) as exc_info:
-        purchase_ticket(db_session, student.id, req)
-
-    assert exc_info.value.status_code == 400
-    assert "Số dư ví không đủ" in exc_info.value.detail
+    ticket = purchase_ticket(db_session, student.id, req)
+    assert ticket.status == TicketStatus.RESERVED
 
     # Check no ticket & no transaction created
     tickets_count = db_session.query(Ticket).filter(Ticket.user_id == student.id).count()
     txs_count = db_session.query(WalletTransaction).filter(WalletTransaction.wallet_id == student.id).count()
-    assert tickets_count == 0
+    assert tickets_count == 1
     assert txs_count == 0
 
 
@@ -128,7 +121,7 @@ def test_purchase_ticket_duplicate_rejected(db_session, test_student, test_locat
         purchase_ticket(db_session, student.id, req)
 
     assert exc_info.value.status_code == 400
-    assert "Bạn đã mua vé" in exc_info.value.detail
+    assert "Bạn đã đặt vé" in exc_info.value.detail
 
 
 # 4. Mua vé sau hạn 22:00 ngày D-1 -> từ chối
@@ -165,7 +158,6 @@ def test_route_worker_multi_ticket_station_assigned(db_session, test_location):
         p = Profile(id=uid, role=ProfileRole.PASSENGER, full_name=f"Student #{i}")
         db_session.add(p)
         db_session.flush()
-        create_wallet_for_new_account(db_session, p.id)
 
         t = Ticket(
             id=uuid.uuid4(),
@@ -214,8 +206,8 @@ def test_route_worker_multi_ticket_station_assigned(db_session, test_location):
         assert t.route_id == first_route_id
 
 
-# 6. route_worker không tạo được tuyến cho 1 trạm -> toàn bộ vé trạm đó refunded, 1 refund tx/vé, +7000 VNĐ
-def test_route_worker_unroutable_station_refunded(db_session, test_location):
+# 6. Vé không xếp được tuyến được hủy, không phát sinh giao dịch hoàn tiền
+def test_route_worker_unroutable_station_cancelled_without_refund(db_session, test_location):
     future_date = datetime.date.today() + datetime.timedelta(days=2)
 
     # 1 station with 3 tickets
@@ -230,8 +222,6 @@ def test_route_worker_unroutable_station_refunded(db_session, test_location):
         p = Profile(id=uid, role=ProfileRole.PASSENGER, full_name=f"Student #{i}")
         db_session.add(p)
         db_session.flush()
-        w = create_wallet_for_new_account(db_session, p.id)
-        w.balance = 193000  # Paid 7000 already
         t = Ticket(
             id=uuid.uuid4(),
             user_id=p.id,
@@ -264,81 +254,21 @@ def test_route_worker_unroutable_station_refunded(db_session, test_location):
     db_session.add(job)
     db_session.commit()
 
-    # Route worker will fail to place 3-student station into 2-seat vehicle and refund tickets
+    # Route worker cannot place 3 students into the 2-seat vehicle.
     try:
         run_route_job_worker(db_session, job.id)
     except Exception:
-        pass  # Route worker handles unassigned tickets refund or job status failure
+        pass  # The worker may fail the job when the vehicle cannot serve the station.
 
-    # Verify tickets refunded
+    # If the worker completes the job with unassigned tickets, they are cancelled without a refund.
     for t in tickets:
         db_session.refresh(t)
-        if t.status == TicketStatus.REFUNDED:
-            tx = db_session.query(WalletTransaction).filter(WalletTransaction.ticket_id == t.id).first()
-            assert tx is not None
-            assert tx.type == TransactionType.REFUND
-            assert tx.amount == TICKET_PRICE_VND
+        assert t.status != TicketStatus.REFUNDED
+        tx_count = db_session.query(WalletTransaction).filter(WalletTransaction.ticket_id == t.id).count()
+        assert tx_count == 0
 
 
-# 7. Gọi refund_ticket() 2 lần liên tiếp -> chỉ 1 refund tx, không cộng tiền 2 lần, không 500 error
-def test_refund_ticket_idempotency(db_session, test_student, test_location):
-    student, wallet = test_student
-    future_date = datetime.date.today() + datetime.timedelta(days=2)
-    req = TicketReserveRequest(
-        service_date=future_date,
-        session_id="MORNING_1",
-        trip_type="pickup",
-        pickup_location_id=test_location.id,
-    )
-
-    ticket = purchase_ticket(db_session, student.id, req)
-    assert wallet.balance == 193000
-
-    # First refund call
-    tx1 = refund_ticket(db_session, ticket.id, reason="user_cancelled_before_deadline")
-    db_session.refresh(wallet)
-    assert ticket.status == TicketStatus.REFUNDED
-    assert wallet.balance == 200000
-    assert tx1 is not None
-
-    # Second refund call (idempotent / lock guard)
-    tx2 = refund_ticket(db_session, ticket.id, reason="user_cancelled_before_deadline")
-    db_session.refresh(wallet)
-    assert wallet.balance == 200000  # Balance NOT increased twice!
-
-    refund_txs = db_session.query(WalletTransaction).filter(
-        WalletTransaction.ticket_id == ticket.id,
-        WalletTransaction.type == TransactionType.REFUND,
-    ).all()
-    assert len(refund_txs) == 1
-
-
-# 8. Chuyến bị hủy sau khi đã assigned -> hoàn tiền 100% không kiểm tra 22:00
-def test_operator_trip_cancellation_refund(db_session, test_student, test_location):
-    student, wallet = test_student
-    future_date = datetime.date.today() + datetime.timedelta(days=2)
-    req = TicketReserveRequest(
-        service_date=future_date,
-        session_id="MORNING_1",
-        trip_type="pickup",
-        pickup_location_id=test_location.id,
-    )
-
-    ticket = purchase_ticket(db_session, student.id, req)
-    ticket.status = TicketStatus.ASSIGNED
-    db_session.commit()
-
-    # Operator cancels trip -> refund_ticket is called regardless of time
-    tx = refund_ticket(db_session, ticket.id, reason="trip_cancelled_by_operator")
-    db_session.refresh(ticket)
-    db_session.refresh(wallet)
-
-    assert ticket.status == TicketStatus.REFUNDED
-    assert wallet.balance == 200000
-    assert tx.reason == "trip_cancelled_by_operator"
-
-
-# 9. Vé assigned nhưng sinh viên không lên xe -> expired sau khi ca chạy kết thúc, KHÔNG hoàn tiền
+# 7. Vé assigned nhưng sinh viên không lên xe -> expired sau khi ca chạy kết thúc; số dư không đổi
 def test_no_show_ticket_expired(db_session, test_student, test_location):
     student, wallet = test_student
     future_date = datetime.date.today() + datetime.timedelta(days=2)
@@ -359,10 +289,4 @@ def test_no_show_ticket_expired(db_session, test_student, test_location):
     db_session.refresh(wallet)
 
     assert expired_t.status == TicketStatus.EXPIRED
-    assert wallet.balance == 193000  # Balance remains 193,000 (NO refund for no-show)
-
-    refund_txs = db_session.query(WalletTransaction).filter(
-        WalletTransaction.ticket_id == ticket.id,
-        WalletTransaction.type == TransactionType.REFUND,
-    ).all()
-    assert len(refund_txs) == 0
+    assert wallet.balance == 200000

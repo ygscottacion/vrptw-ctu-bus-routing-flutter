@@ -65,11 +65,6 @@ def update_user_role(
     db.commit()
     db.refresh(profile)
 
-    if profile.role.value == "passenger":
-        from app.services.wallet_service import create_wallet_for_new_account
-
-        create_wallet_for_new_account(db, profile.id)
-
     auth_row = db.execute(
         text("SELECT email FROM auth.users WHERE id = :user_id"),
         {"user_id": user_id},
