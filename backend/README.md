@@ -51,3 +51,9 @@ Truy cập Swagger Documentation tại: `http://localhost:8000/docs`
 - `POST /api/v1/auth/login`: Đăng nhập lấy Bearer Token (OAuth2 Form)
 - `POST /api/v1/auth/login/json`: Đăng nhập lấy Bearer Token (JSON Body cho Mobile App)
 - `GET /api/v1/auth/me`: Lấy thông tin user hiện tại (Yêu cầu Header `Authorization: Bearer <token>`)
+
+## Chế độ thử nghiệm nhiều vé
+
+Mặc định `TICKET_ONE_PER_RUN_LIMIT_ENABLED=false`, nên một tài khoản có thể đặt nhiều vé cho cùng ngày, ca và chiều. Để bật lại giới hạn một vé, đặt biến môi trường này thành `true`.
+
+Trước khi chạy phiên bản mới trên cơ sở dữ liệu đã triển khai, áp dụng migration bằng `alembic upgrade head`. Nếu sau này hạ migration trong khi còn vé trùng đang hoạt động, cần hủy hoặc xử lý các vé trùng trước; migration sẽ từ chối tạo lại chỉ mục duy nhất khi các vé đó còn tồn tại.

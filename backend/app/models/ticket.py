@@ -2,7 +2,7 @@ import enum
 import datetime
 import uuid
 from typing import Optional
-from sqlalchemy import Column, String, Date, DateTime, ForeignKey, Enum as SQLEnum, Index, text
+from sqlalchemy import Column, String, Date, DateTime, ForeignKey, Enum as SQLEnum, Index
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
 from app.core.database import Base
@@ -60,14 +60,12 @@ class Ticket(Base):
 
     __table_args__ = (
         Index(
-            "uq_tickets_user_run_active",
+            "ix_tickets_user_run_lookup",
             "user_id",
             "service_date",
             "session_id",
             "trip_type",
-            unique=True,
-            postgresql_where=text("status IN ('paid_pending_route', 'reserved', 'assigned', 'used')"),
-            sqlite_where=text("status IN ('paid_pending_route', 'reserved', 'assigned', 'used')"),
+            "status",
         ),
         Index("ix_tickets_run_status", "service_date", "session_id", "trip_type", "status"),
     )

@@ -7,12 +7,22 @@ from fastapi import HTTPException, status
 
 from app.models.ticket import Ticket, TicketStatus
 from app.models.location import Location
+from app.models.profile import Profile
 from app.models.idempotency_key import IdempotencyKey
 from app.schemas.ticket import TicketReserveRequest, TicketResponse
 from app.api.v1.endpoints.tickets import validate_booking_deadline
 from app.core.idempotency import save_idempotency_key
 from app.core.config import settings
 from app.services.ticket_code import generate_ticket_code
+
+
+ACTIVE_BOOKING_STATUSES = (
+    TicketStatus.PAID_PENDING_ROUTE,
+    TicketStatus.RESERVED,
+    TicketStatus.ASSIGNED,
+    TicketStatus.USED,
+)
+
 
 def purchase_ticket(
     db: Session,
@@ -35,19 +45,24 @@ def purchase_ticket(
             detail="Trạm đón đã chọn không tồn tại trên hệ thống.",
         )
 
-    existing_ticket = db.query(Ticket).filter(
-        Ticket.user_id == user_id,
-        Ticket.service_date == ticket_in.service_date,
-        Ticket.session_id == ticket_in.session_id,
-        Ticket.trip_type == ticket_in.trip_type,
-        Ticket.status.in_([TicketStatus.PAID_PENDING_ROUTE, TicketStatus.ASSIGNED, TicketStatus.RESERVED]),
-    ).first()
+    if settings.TICKET_ONE_PER_RUN_LIMIT_ENABLED:
+        # Serialize bookings for this account so concurrent requests cannot
+        # both pass the limit check after the database uniqueness index is removed.
+        db.query(Profile.id).filter(Profile.id == user_id).with_for_update().one_or_none()
 
-    if existing_ticket:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Bạn đã đặt vé cho chuyến đi trong ca/chiều này rồi.",
-        )
+        existing_ticket = db.query(Ticket.id).filter(
+            Ticket.user_id == user_id,
+            Ticket.service_date == ticket_in.service_date,
+            Ticket.session_id == ticket_in.session_id,
+            Ticket.trip_type == ticket_in.trip_type,
+            Ticket.status.in_(ACTIVE_BOOKING_STATUSES),
+        ).first()
+
+        if existing_ticket:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Bạn đã đặt vé cho chuyến đi trong ca/chiều này rồi.",
+            )
 
     qr_code = generate_ticket_code(db, ticket_in.service_date, ticket_in.session_id)
     new_ticket = Ticket(

@@ -1,11 +1,10 @@
 import pytest
 import uuid
 import datetime
-from zoneinfo import ZoneInfo
-from sqlalchemy.exc import IntegrityError
 from fastapi import HTTPException
 
 from app.core.timezone import VN_TZ
+from app.core.config import settings
 from app.models.profile import Profile, ProfileRole
 from app.models.location import Location
 from app.models.vehicle import Vehicle
@@ -102,8 +101,20 @@ def test_purchase_ticket_does_not_require_wallet_balance(db_session, test_studen
     assert txs_count == 0
 
 
-# 3. Mua vé trùng (đã có vé hợp lệ cho cùng chuyến) -> từ chối
-def test_purchase_ticket_duplicate_rejected(db_session, test_student, test_location):
+# 3. Bật lại giới hạn thì chỉ cho một vé đang hoạt động cho mỗi ca/chiều
+@pytest.mark.parametrize(
+    "active_status",
+    [
+        TicketStatus.PAID_PENDING_ROUTE,
+        TicketStatus.RESERVED,
+        TicketStatus.ASSIGNED,
+        TicketStatus.USED,
+    ],
+)
+def test_purchase_ticket_duplicate_rejected(
+    db_session, test_student, test_location, monkeypatch, active_status
+):
+    monkeypatch.setattr(settings, "TICKET_ONE_PER_RUN_LIMIT_ENABLED", True)
     student, wallet = test_student
     future_date = datetime.date.today() + datetime.timedelta(days=2)
     req = TicketReserveRequest(
@@ -114,7 +125,9 @@ def test_purchase_ticket_duplicate_rejected(db_session, test_student, test_locat
     )
 
     # First purchase succeeds
-    purchase_ticket(db_session, student.id, req)
+    ticket = purchase_ticket(db_session, student.id, req)
+    ticket.status = active_status
+    db_session.commit()
 
     # Second purchase for same run is rejected
     with pytest.raises(HTTPException) as exc_info:
@@ -124,7 +137,32 @@ def test_purchase_ticket_duplicate_rejected(db_session, test_student, test_locat
     assert "Bạn đã đặt vé" in exc_info.value.detail
 
 
-# 4. Mua vé sau hạn 22:00 ngày D-1 -> từ chối
+# 4. Chế độ chạy thử cho phép nhiều vé cùng tài khoản, ca và chiều
+def test_purchase_multiple_tickets_for_same_run_when_limit_disabled(
+    db_session, test_student, test_location, monkeypatch
+):
+    monkeypatch.setattr(settings, "TICKET_ONE_PER_RUN_LIMIT_ENABLED", False)
+    student, wallet = test_student
+    req = TicketReserveRequest(
+        service_date=datetime.date.today() + datetime.timedelta(days=2),
+        session_id="MORNING_1",
+        trip_type="pickup",
+        pickup_location_id=test_location.id,
+    )
+
+    first_ticket = purchase_ticket(db_session, student.id, req)
+    second_ticket = purchase_ticket(db_session, student.id, req)
+
+    assert first_ticket.id != second_ticket.id
+    assert first_ticket.qr_code != second_ticket.qr_code
+    assert db_session.query(Ticket).filter(Ticket.user_id == student.id).count() == 2
+    assert wallet.balance == 200000
+    assert db_session.query(WalletTransaction).filter(
+        WalletTransaction.wallet_id == student.id
+    ).count() == 0
+
+
+# 5. Mua vé sau hạn 22:00 ngày D-1 -> từ chối
 def test_purchase_ticket_after_deadline_rejected(db_session, test_student, test_location):
     student, wallet = test_student
     today_date = datetime.date.today()  # Same day or past date is invalid
@@ -142,14 +180,14 @@ def test_purchase_ticket_after_deadline_rejected(db_session, test_student, test_
     assert "tương lai" in exc_info.value.detail or "22:00" in exc_info.value.detail
 
 
-# 5. route_worker phân tuyến thành công 1 trạm có 5 vé -> cả 5 vé cùng assigned, cùng route_id
+# 6. route_worker phân tuyến thành công 1 trạm có 5 vé -> cả 5 vé cùng assigned, cùng route_id
 def test_route_worker_multi_ticket_station_assigned(db_session, test_location):
     future_date = datetime.date.today() + datetime.timedelta(days=2)
 
-    # Create 5 students & 5 tickets at 1 location
+    # Four students book five seats; the first student has two tickets.
     students = []
     tickets = []
-    for i in range(5):
+    for i in range(4):
         uid = uuid.uuid4()
         db_session.execute(
             pytest.importorskip("sqlalchemy").text("INSERT INTO auth.users (id) VALUES (:id) ON CONFLICT DO NOTHING"),
@@ -158,7 +196,10 @@ def test_route_worker_multi_ticket_station_assigned(db_session, test_location):
         p = Profile(id=uid, role=ProfileRole.PASSENGER, full_name=f"Student #{i}")
         db_session.add(p)
         db_session.flush()
+        students.append(p)
 
+    ticket_users = [students[0], students[0], students[1], students[2], students[3]]
+    for i, p in enumerate(ticket_users):
         t = Ticket(
             id=uuid.uuid4(),
             user_id=p.id,
@@ -170,7 +211,6 @@ def test_route_worker_multi_ticket_station_assigned(db_session, test_location):
             status=TicketStatus.PAID_PENDING_ROUTE,
         )
         db_session.add(t)
-        students.append(p)
         tickets.append(t)
 
     # Depot & Vehicle
@@ -199,6 +239,7 @@ def test_route_worker_multi_ticket_station_assigned(db_session, test_location):
     # Verify all 5 tickets are assigned to the exact same route
     assigned_tickets = db_session.query(Ticket).filter(Ticket.id.in_([t.id for t in tickets])).all()
     assert len(assigned_tickets) == 5
+    assert len({t.user_id for t in assigned_tickets}) == 4
     first_route_id = assigned_tickets[0].route_id
     assert first_route_id is not None
     for t in assigned_tickets:
@@ -206,7 +247,7 @@ def test_route_worker_multi_ticket_station_assigned(db_session, test_location):
         assert t.route_id == first_route_id
 
 
-# 6. Vé không xếp được tuyến được hủy, không phát sinh giao dịch hoàn tiền
+# 7. Vé không xếp được tuyến được hủy, không phát sinh giao dịch hoàn tiền
 def test_route_worker_unroutable_station_cancelled_without_refund(db_session, test_location):
     future_date = datetime.date.today() + datetime.timedelta(days=2)
 
@@ -268,7 +309,7 @@ def test_route_worker_unroutable_station_cancelled_without_refund(db_session, te
         assert tx_count == 0
 
 
-# 7. Vé assigned nhưng sinh viên không lên xe -> expired sau khi ca chạy kết thúc; số dư không đổi
+# 8. Vé assigned nhưng sinh viên không lên xe -> expired sau khi ca chạy kết thúc; số dư không đổi
 def test_no_show_ticket_expired(db_session, test_student, test_location):
     student, wallet = test_student
     future_date = datetime.date.today() + datetime.timedelta(days=2)
@@ -282,7 +323,7 @@ def test_no_show_ticket_expired(db_session, test_student, test_location):
     ticket = purchase_ticket(db_session, student.id, req)
     ticket.status = TicketStatus.ASSIGNED
     db_session.commit()
-    assert wallet.balance == 193000
+    assert wallet.balance == 200000
 
     # Post-trip expiration cron/job runs
     expired_t = expire_ticket_after_trip(db_session, ticket.id)

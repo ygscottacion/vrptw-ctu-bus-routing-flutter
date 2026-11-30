@@ -36,6 +36,10 @@ class Settings(BaseSettings):
     # Set TICKET_BOOKING_DEADLINE_ENABLED=true to restore the purchase cutoff.
     TICKET_BOOKING_DEADLINE_ENABLED: bool = False
 
+    # Temporary test mode: allow multiple tickets for one user/run.
+    # Set TICKET_ONE_PER_RUN_LIMIT_ENABLED=true to restore the one-ticket limit.
+    TICKET_ONE_PER_RUN_LIMIT_ENABLED: bool = False
+
     # Google Routes API Settings
     GOOGLE_ROUTES_API_KEY: str = ""
 
