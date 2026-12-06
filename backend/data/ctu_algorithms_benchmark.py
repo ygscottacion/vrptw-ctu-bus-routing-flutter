@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Standalone CTU routing-algorithm benchmark (Tabu, ALNS and GVNS).
+"""Standalone CTU routing-algorithm benchmark (Tabu, ALNS, GVNS, Dijkstra).
 
 Python 3.10+, standard library only.
 
@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import heapq
 import json
 import math
 import random
@@ -278,6 +279,95 @@ def sweep_initial(stations, capacities):
     if len(routes) > len(capacities):
         raise ValueError(f"Sweep needs {len(routes)} vehicles; only {len(capacities)} are listed")
     return routes
+
+
+class SweepDijkstra:
+    """Dijkstra route ordering inside fixed feasible Sweep clusters only.
+
+    Sweep keeps ownership of station-to-route assignment.  Dijkstra calculates
+    Haversine-matrix shortest-path costs to guide nearest-feasible ordering
+    inside each route.  A route is replaced only if it stays feasible and has
+    strictly lower evaluator objective Z; this is a constructive baseline, not VRPTW local
+    search and does not alter Tabu, ALNS or GVNS.
+    """
+    def __init__(self, stations, capacities, distances, times):
+        self.stations, self.capacities = stations, capacities
+        self.distances, self.times = distances, times
+        self._cache, self.dijkstra_runs, self.cache_hits = {}, 0, 0
+
+    def _dijkstra(self, source_index):
+        if source_index in self._cache:
+            self.cache_hits += 1
+            return self._cache[source_index]
+        self.dijkstra_runs += 1
+        costs = [float("inf")] * len(self.distances)
+        costs[source_index] = 0.0
+        queue = [(0.0, source_index)]
+        while queue:
+            cost, node = heapq.heappop(queue)
+            if cost != costs[node]:
+                continue
+            for neighbor, edge in enumerate(self.distances[node]):
+                next_cost = cost + edge
+                if next_cost < costs[neighbor]:
+                    costs[neighbor] = next_cost
+                    heapq.heappush(queue, (next_cost, neighbor))
+        self._cache[source_index] = costs
+        return costs
+
+    def _route_is_feasible(self, route):
+        _, metrics = evaluate([route], self.stations, self.capacities, self.distances, self.times)
+        return metrics["is_feasible"]
+
+    def _order_route(self, sweep_route):
+        remaining = {station["id"]: station for station in sweep_route}
+        ordered, current_index = [], 0  # Depot has matrix index 0.
+        while remaining:
+            costs = self._dijkstra(current_index)
+            candidates = []
+            for station in remaining.values():
+                if self._route_is_feasible([*ordered, station]):
+                    candidates.append((costs[station["matrix_index"]], parse_hhmm(station["time_window_end"]),
+                                       station["id"], station))
+            if not candidates:
+                return None
+            _, _, _, chosen = min(candidates, key=lambda item: item[:3])
+            ordered.append(chosen)
+            remaining.pop(chosen["id"])
+            current_index = chosen["matrix_index"]
+        return ordered
+
+    def run(self, initial):
+        expected = sorted(_coverage_ids(initial))
+        routes, reordered, retained = [], 0, 0
+        for sweep_route in initial:
+            original = list(sweep_route)
+            candidate = self._order_route(original)
+            _, original_metrics = evaluate([original], self.stations, self.capacities, self.distances, self.times)
+            if candidate is not None:
+                _, candidate_metrics = evaluate([candidate], self.stations, self.capacities, self.distances, self.times)
+                if candidate_metrics["is_feasible"] and candidate_metrics["objective_value"] < original_metrics["objective_value"]:
+                    routes.append(candidate)
+                    reordered += 1
+                    continue
+            routes.append(copy.deepcopy(original))
+            retained += 1
+        if sorted(_coverage_ids(routes)) != expected:
+            raise ValueError("Sweep + Dijkstra lost or duplicated a CTU benchmark station")
+        return routes, {
+            "iterations_completed": 1,
+            "evaluations_completed": sum(len(route) for route in initial),
+            "stop_reason": "sweep_route_ordering_complete",
+            "dijkstra_diagnostics": {
+                "graph_type": "complete_haversine",
+                "shortest_path_algorithm": "dijkstra",
+                "construction_rule": "nearest_feasible_Z_improving_within_sweep_route",
+                "dijkstra_runs": self.dijkstra_runs,
+                "shortest_path_cache_hits": self.cache_hits,
+                "routes_reordered": reordered,
+                "routes_retained_as_sweep": retained,
+            },
+        }
 
 
 class ALNS:
@@ -670,7 +760,9 @@ def _run_once(algorithm, initial, stations, capacities, distances, times, iterat
               candidates_per_neighborhood=120):
     started = time.perf_counter()
     deadline = started + max_runtime_seconds
-    if algorithm == "alns":
+    if algorithm == "dijkstra":
+        routes, diagnostics = SweepDijkstra(stations, capacities, distances, times).run(initial)
+    elif algorithm == "alns":
         solver = ALNS(stations, capacities, distances, times, iterations, seed)
         routes, completed = optimize_with_splits(initial, solver, stations, capacities, distances, times, deadline)
         diagnostics = {"iterations_completed": completed}
@@ -683,6 +775,36 @@ def _run_once(algorithm, initial, stations, capacities, distances, times, iterat
     _, metrics = evaluate(routes, stations, capacities, distances, times)
     return {"seed": seed, "runtime_ms": round((time.perf_counter() - started) * 1000.0, 2),
             **metrics, "diagnostics": diagnostics}
+
+
+def run_dijkstra(iterations, runs, seed, scenario_name=None):
+    """Run only Sweep + Dijkstra; never invokes Tabu, ALNS or GVNS."""
+    results = []
+    selected = [scenario for scenario in SCENARIOS if scenario_name is None or scenario["name"] == scenario_name]
+    if not selected:
+        raise ValueError(f"Unknown scenario {scenario_name!r}; use one of: {', '.join(item['name'] for item in SCENARIOS)}")
+    for scenario_index, scenario in enumerate(selected):
+        stations, capacities, distances, times = build_case(scenario)
+        initial = sweep_initial(stations, capacities)
+        _, baseline = evaluate(initial, stations, capacities, distances, times)
+        rows = []
+        for run_index in range(runs):
+            run_seed = seed + scenario_index * 1000 + run_index
+            rows.append(_run_once("dijkstra", initial, stations, capacities, distances, times,
+                                  iterations, run_seed, 0.0))
+        results.append({
+            "name": scenario["name"], "service_date": scenario["service_date"],
+            "station_count": len(stations), "ticket_count": sum(s["demand"] for s in stations),
+            "distance_model": "Haversine at 25 km/h morning speed; no road/traffic API",
+            "time_window_model": "Same session-derived pickup windows as production backend",
+            "sweep_initial": baseline, "dijkstra": _algorithm_summary(rows),
+        })
+    return {
+        "benchmark": "standalone CTU Sweep plus Dijkstra only",
+        "note": "Only Sweep + Dijkstra was executed; Tabu, ALNS and GVNS were not run.",
+        "objective": "Production pickup SolutionEvaluator Z weights and penalties",
+        "scenarios": results,
+    }
 
 
 def _algorithm_summary(rows):
@@ -749,25 +871,37 @@ def main():
     parser.add_argument("--candidates-per-neighborhood", type=int, default=120,
                         help="Maximum GVNS candidates evaluated in each VND neighborhood.")
     parser.add_argument("--scenario", default=None, help="Optional scenario name, e.g. CTU-Low.")
+    parser.add_argument("--algorithm", choices=("all", "dijkstra"), default="all",
+                        help="Use dijkstra to run only Sweep + Dijkstra.")
     parser.add_argument("--output", type=Path, default=None, help="Optional JSON results path")
     args = parser.parse_args()
     if args.iterations <= 0 or args.runs <= 0 or args.max_runtime_seconds <= 0 or args.candidates_per_neighborhood <= 0:
         parser.error("--iterations, --runs, --max-runtime-seconds and --candidates-per-neighborhood must be positive")
-    result = run(args.iterations, args.runs, args.seed, args.max_runtime_seconds, args.scenario,
-                 args.candidates_per_neighborhood)
-    summary = [{
-        "scenario": s["name"], "tickets": s["ticket_count"],
-        "sweep_Z": s["sweep_initial"]["objective_value"],
-        "tabu_Z": s["tabu"]["best_run"]["objective_value"],
-        "alns_Z": s["alns"]["best_run"]["objective_value"],
-        "gvns_Z": s["gvns"]["best_run"]["objective_value"],
-        "tabu_feasible": s["tabu"]["best_run"]["is_feasible"],
-        "alns_feasible": s["alns"]["best_run"]["is_feasible"],
-        "gvns_feasible": s["gvns"]["best_run"]["is_feasible"],
-        "tabu_runtime_ms_mean": s["tabu"]["runtime_ms_mean"],
-        "alns_runtime_ms_mean": s["alns"]["runtime_ms_mean"],
-        "gvns_runtime_ms_mean": s["gvns"]["runtime_ms_mean"],
-    } for s in result["scenarios"]]
+    if args.algorithm == "dijkstra":
+        result = run_dijkstra(args.iterations, args.runs, args.seed, args.scenario)
+        summary = [{
+            "scenario": s["name"], "tickets": s["ticket_count"],
+            "sweep_Z": s["sweep_initial"]["objective_value"],
+            "dijkstra_Z": s["dijkstra"]["best_run"]["objective_value"],
+            "dijkstra_feasible": s["dijkstra"]["best_run"]["is_feasible"],
+            "dijkstra_runtime_ms_mean": s["dijkstra"]["runtime_ms_mean"],
+        } for s in result["scenarios"]]
+    else:
+        result = run(args.iterations, args.runs, args.seed, args.max_runtime_seconds, args.scenario,
+                     args.candidates_per_neighborhood)
+        summary = [{
+            "scenario": s["name"], "tickets": s["ticket_count"],
+            "sweep_Z": s["sweep_initial"]["objective_value"],
+            "tabu_Z": s["tabu"]["best_run"]["objective_value"],
+            "alns_Z": s["alns"]["best_run"]["objective_value"],
+            "gvns_Z": s["gvns"]["best_run"]["objective_value"],
+            "tabu_feasible": s["tabu"]["best_run"]["is_feasible"],
+            "alns_feasible": s["alns"]["best_run"]["is_feasible"],
+            "gvns_feasible": s["gvns"]["best_run"]["is_feasible"],
+            "tabu_runtime_ms_mean": s["tabu"]["runtime_ms_mean"],
+            "alns_runtime_ms_mean": s["alns"]["runtime_ms_mean"],
+            "gvns_runtime_ms_mean": s["gvns"]["runtime_ms_mean"],
+        } for s in result["scenarios"]]
     print(json.dumps(summary, indent=2))
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)

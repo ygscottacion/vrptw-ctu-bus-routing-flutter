@@ -1,0 +1,2184 @@
+{
+  "benchmark": "standalone CTU Sweep plus Dijkstra only",
+  "note": "Only Sweep + Dijkstra was executed; Tabu, ALNS and GVNS were not run.",
+  "objective": "Production pickup SolutionEvaluator Z weights and penalties",
+  "scenarios": [
+    {
+      "name": "CTU-Low",
+      "service_date": "2026-11-09",
+      "station_count": 6,
+      "ticket_count": 24,
+      "distance_model": "Haversine at 25 km/h morning speed; no road/traffic API",
+      "time_window_model": "Same session-derived pickup windows as production backend",
+      "sweep_initial": {
+        "objective_value": 20.59,
+        "total_distance_km": 8.381,
+        "total_travel_time_min": 20.12,
+        "early_arrival_min": 24.41,
+        "late_arrival_min": 0.0,
+        "time_window_violations": 0,
+        "capacity_violations": 0,
+        "route_duration_violations": 0,
+        "school_arrival_violations": 0,
+        "fleet_violations": 0,
+        "vehicles_used": 1,
+        "is_feasible": true,
+        "routes": [
+          {
+            "station_codes": [
+              "LOC-06",
+              "LOC-12",
+              "LOC-05",
+              "LOC-18",
+              "LOC-04",
+              "LOC-08"
+            ],
+            "passenger_count": 24,
+            "drive_minutes": 20.12,
+            "distance_km": 8.381,
+            "school_arrival": "06:32"
+          }
+        ]
+      },
+      "dijkstra": {
+        "runs": 5,
+        "runtime_ms_mean": 0.22,
+        "objective_mean": 20.59,
+        "objective_stddev": 0.0,
+        "best_run": {
+          "seed": 100,
+          "runtime_ms": 0.27,
+          "objective_value": 20.59,
+          "total_distance_km": 8.381,
+          "total_travel_time_min": 20.12,
+          "early_arrival_min": 24.41,
+          "late_arrival_min": 0.0,
+          "time_window_violations": 0,
+          "capacity_violations": 0,
+          "route_duration_violations": 0,
+          "school_arrival_violations": 0,
+          "fleet_violations": 0,
+          "vehicles_used": 1,
+          "is_feasible": true,
+          "routes": [
+            {
+              "station_codes": [
+                "LOC-06",
+                "LOC-12",
+                "LOC-05",
+                "LOC-18",
+                "LOC-04",
+                "LOC-08"
+              ],
+              "passenger_count": 24,
+              "drive_minutes": 20.12,
+              "distance_km": 8.381,
+              "school_arrival": "06:32"
+            }
+          ],
+          "diagnostics": {
+            "iterations_completed": 1,
+            "evaluations_completed": 6,
+            "stop_reason": "sweep_route_ordering_complete",
+            "dijkstra_diagnostics": {
+              "graph_type": "complete_haversine",
+              "shortest_path_algorithm": "dijkstra",
+              "construction_rule": "nearest_feasible_Z_improving_within_sweep_route",
+              "dijkstra_runs": 6,
+              "shortest_path_cache_hits": 0,
+              "routes_reordered": 0,
+              "routes_retained_as_sweep": 1
+            }
+          }
+        },
+        "all_runs": [
+          {
+            "seed": 100,
+            "runtime_ms": 0.27,
+            "objective_value": 20.59,
+            "total_distance_km": 8.381,
+            "total_travel_time_min": 20.12,
+            "early_arrival_min": 24.41,
+            "late_arrival_min": 0.0,
+            "time_window_violations": 0,
+            "capacity_violations": 0,
+            "route_duration_violations": 0,
+            "school_arrival_violations": 0,
+            "fleet_violations": 0,
+            "vehicles_used": 1,
+            "is_feasible": true,
+            "routes": [
+              {
+                "station_codes": [
+                  "LOC-06",
+                  "LOC-12",
+                  "LOC-05",
+                  "LOC-18",
+                  "LOC-04",
+                  "LOC-08"
+                ],
+                "passenger_count": 24,
+                "drive_minutes": 20.12,
+                "distance_km": 8.381,
+                "school_arrival": "06:32"
+              }
+            ],
+            "diagnostics": {
+              "iterations_completed": 1,
+              "evaluations_completed": 6,
+              "stop_reason": "sweep_route_ordering_complete",
+              "dijkstra_diagnostics": {
+                "graph_type": "complete_haversine",
+                "shortest_path_algorithm": "dijkstra",
+                "construction_rule": "nearest_feasible_Z_improving_within_sweep_route",
+                "dijkstra_runs": 6,
+                "shortest_path_cache_hits": 0,
+                "routes_reordered": 0,
+                "routes_retained_as_sweep": 1
+              }
+            }
+          },
+          {
+            "seed": 101,
+            "runtime_ms": 0.22,
+            "objective_value": 20.59,
+            "total_distance_km": 8.381,
+            "total_travel_time_min": 20.12,
+            "early_arrival_min": 24.41,
+            "late_arrival_min": 0.0,
+            "time_window_violations": 0,
+            "capacity_violations": 0,
+            "route_duration_violations": 0,
+            "school_arrival_violations": 0,
+            "fleet_violations": 0,
+            "vehicles_used": 1,
+            "is_feasible": true,
+            "routes": [
+              {
+                "station_codes": [
+                  "LOC-06",
+                  "LOC-12",
+                  "LOC-05",
+                  "LOC-18",
+                  "LOC-04",
+                  "LOC-08"
+                ],
+                "passenger_count": 24,
+                "drive_minutes": 20.12,
+                "distance_km": 8.381,
+                "school_arrival": "06:32"
+              }
+            ],
+            "diagnostics": {
+              "iterations_completed": 1,
+              "evaluations_completed": 6,
+              "stop_reason": "sweep_route_ordering_complete",
+              "dijkstra_diagnostics": {
+                "graph_type": "complete_haversine",
+                "shortest_path_algorithm": "dijkstra",
+                "construction_rule": "nearest_feasible_Z_improving_within_sweep_route",
+                "dijkstra_runs": 6,
+                "shortest_path_cache_hits": 0,
+                "routes_reordered": 0,
+                "routes_retained_as_sweep": 1
+              }
+            }
+          },
+          {
+            "seed": 102,
+            "runtime_ms": 0.21,
+            "objective_value": 20.59,
+            "total_distance_km": 8.381,
+            "total_travel_time_min": 20.12,
+            "early_arrival_min": 24.41,
+            "late_arrival_min": 0.0,
+            "time_window_violations": 0,
+            "capacity_violations": 0,
+            "route_duration_violations": 0,
+            "school_arrival_violations": 0,
+            "fleet_violations": 0,
+            "vehicles_used": 1,
+            "is_feasible": true,
+            "routes": [
+              {
+                "station_codes": [
+                  "LOC-06",
+                  "LOC-12",
+                  "LOC-05",
+                  "LOC-18",
+                  "LOC-04",
+                  "LOC-08"
+                ],
+                "passenger_count": 24,
+                "drive_minutes": 20.12,
+                "distance_km": 8.381,
+                "school_arrival": "06:32"
+              }
+            ],
+            "diagnostics": {
+              "iterations_completed": 1,
+              "evaluations_completed": 6,
+              "stop_reason": "sweep_route_ordering_complete",
+              "dijkstra_diagnostics": {
+                "graph_type": "complete_haversine",
+                "shortest_path_algorithm": "dijkstra",
+                "construction_rule": "nearest_feasible_Z_improving_within_sweep_route",
+                "dijkstra_runs": 6,
+                "shortest_path_cache_hits": 0,
+                "routes_reordered": 0,
+                "routes_retained_as_sweep": 1
+              }
+            }
+          },
+          {
+            "seed": 103,
+            "runtime_ms": 0.21,
+            "objective_value": 20.59,
+            "total_distance_km": 8.381,
+            "total_travel_time_min": 20.12,
+            "early_arrival_min": 24.41,
+            "late_arrival_min": 0.0,
+            "time_window_violations": 0,
+            "capacity_violations": 0,
+            "route_duration_violations": 0,
+            "school_arrival_violations": 0,
+            "fleet_violations": 0,
+            "vehicles_used": 1,
+            "is_feasible": true,
+            "routes": [
+              {
+                "station_codes": [
+                  "LOC-06",
+                  "LOC-12",
+                  "LOC-05",
+                  "LOC-18",
+                  "LOC-04",
+                  "LOC-08"
+                ],
+                "passenger_count": 24,
+                "drive_minutes": 20.12,
+                "distance_km": 8.381,
+                "school_arrival": "06:32"
+              }
+            ],
+            "diagnostics": {
+              "iterations_completed": 1,
+              "evaluations_completed": 6,
+              "stop_reason": "sweep_route_ordering_complete",
+              "dijkstra_diagnostics": {
+                "graph_type": "complete_haversine",
+                "shortest_path_algorithm": "dijkstra",
+                "construction_rule": "nearest_feasible_Z_improving_within_sweep_route",
+                "dijkstra_runs": 6,
+                "shortest_path_cache_hits": 0,
+                "routes_reordered": 0,
+                "routes_retained_as_sweep": 1
+              }
+            }
+          },
+          {
+            "seed": 104,
+            "runtime_ms": 0.2,
+            "objective_value": 20.59,
+            "total_distance_km": 8.381,
+            "total_travel_time_min": 20.12,
+            "early_arrival_min": 24.41,
+            "late_arrival_min": 0.0,
+            "time_window_violations": 0,
+            "capacity_violations": 0,
+            "route_duration_violations": 0,
+            "school_arrival_violations": 0,
+            "fleet_violations": 0,
+            "vehicles_used": 1,
+            "is_feasible": true,
+            "routes": [
+              {
+                "station_codes": [
+                  "LOC-06",
+                  "LOC-12",
+                  "LOC-05",
+                  "LOC-18",
+                  "LOC-04",
+                  "LOC-08"
+                ],
+                "passenger_count": 24,
+                "drive_minutes": 20.12,
+                "distance_km": 8.381,
+                "school_arrival": "06:32"
+              }
+            ],
+            "diagnostics": {
+              "iterations_completed": 1,
+              "evaluations_completed": 6,
+              "stop_reason": "sweep_route_ordering_complete",
+              "dijkstra_diagnostics": {
+                "graph_type": "complete_haversine",
+                "shortest_path_algorithm": "dijkstra",
+                "construction_rule": "nearest_feasible_Z_improving_within_sweep_route",
+                "dijkstra_runs": 6,
+                "shortest_path_cache_hits": 0,
+                "routes_reordered": 0,
+                "routes_retained_as_sweep": 1
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "CTU-Medium",
+      "service_date": "2026-11-10",
+      "station_count": 9,
+      "ticket_count": 48,
+      "distance_model": "Haversine at 25 km/h morning speed; no road/traffic API",
+      "time_window_model": "Same session-derived pickup windows as production backend",
+      "sweep_initial": {
+        "objective_value": 35.5,
+        "total_distance_km": 15.769,
+        "total_travel_time_min": 37.86,
+        "early_arrival_min": 39.47,
+        "late_arrival_min": 0.0,
+        "time_window_violations": 0,
+        "capacity_violations": 0,
+        "route_duration_violations": 0,
+        "school_arrival_violations": 0,
+        "fleet_violations": 0,
+        "vehicles_used": 2,
+        "is_feasible": true,
+        "routes": [
+          {
+            "station_codes": [
+              "LOC-02",
+              "LOC-06",
+              "LOC-12",
+              "LOC-05",
+              "LOC-04"
+            ],
+            "passenger_count": 29,
+            "drive_minutes": 19.25,
+            "distance_km": 8.016,
+            "school_arrival": "06:24"
+          },
+          {
+            "station_codes": [
+              "LOC-03",
+              "LOC-09",
+              "LOC-08",
+              "LOC-15"
+            ],
+            "passenger_count": 19,
+            "drive_minutes": 18.61,
+            "distance_km": 7.753,
+            "school_arrival": "06:19"
+          }
+        ]
+      },
+      "dijkstra": {
+        "runs": 5,
+        "runtime_ms_mean": 0.29,
+        "objective_mean": 35.5,
+        "objective_stddev": 0.0,
+        "best_run": {
+          "seed": 1100,
+          "runtime_ms": 0.3,
+          "objective_value": 35.5,
+          "total_distance_km": 15.769,
+          "total_travel_time_min": 37.86,
+          "early_arrival_min": 39.47,
+          "late_arrival_min": 0.0,
+          "time_window_violations": 0,
+          "capacity_violations": 0,
+          "route_duration_violations": 0,
+          "school_arrival_violations": 0,
+          "fleet_violations": 0,
+          "vehicles_used": 2,
+          "is_feasible": true,
+          "routes": [
+            {
+              "station_codes": [
+                "LOC-02",
+                "LOC-06",
+                "LOC-12",
+                "LOC-05",
+                "LOC-04"
+              ],
+              "passenger_count": 29,
+              "drive_minutes": 19.25,
+              "distance_km": 8.016,
+              "school_arrival": "06:24"
+            },
+            {
+              "station_codes": [
+                "LOC-03",
+                "LOC-09",
+                "LOC-08",
+                "LOC-15"
+              ],
+              "passenger_count": 19,
+              "drive_minutes": 18.61,
+              "distance_km": 7.753,
+              "school_arrival": "06:19"
+            }
+          ],
+          "diagnostics": {
+            "iterations_completed": 1,
+            "evaluations_completed": 9,
+            "stop_reason": "sweep_route_ordering_complete",
+            "dijkstra_diagnostics": {
+              "graph_type": "complete_haversine",
+              "shortest_path_algorithm": "dijkstra",
+              "construction_rule": "nearest_feasible_Z_improving_within_sweep_route",
+              "dijkstra_runs": 8,
+              "shortest_path_cache_hits": 1,
+              "routes_reordered": 0,
+              "routes_retained_as_sweep": 2
+            }
+          }
+        },
+        "all_runs": [
+          {
+            "seed": 1100,
+            "runtime_ms": 0.3,
+            "objective_value": 35.5,
+            "total_distance_km": 15.769,
+            "total_travel_time_min": 37.86,
+            "early_arrival_min": 39.47,
+            "late_arrival_min": 0.0,
+            "time_window_violations": 0,
+            "capacity_violations": 0,
+            "route_duration_violations": 0,
+            "school_arrival_violations": 0,
+            "fleet_violations": 0,
+            "vehicles_used": 2,
+            "is_feasible": true,
+            "routes": [
+              {
+                "station_codes": [
+                  "LOC-02",
+                  "LOC-06",
+                  "LOC-12",
+                  "LOC-05",
+                  "LOC-04"
+                ],
+                "passenger_count": 29,
+                "drive_minutes": 19.25,
+                "distance_km": 8.016,
+                "school_arrival": "06:24"
+              },
+              {
+                "station_codes": [
+                  "LOC-03",
+                  "LOC-09",
+                  "LOC-08",
+                  "LOC-15"
+                ],
+                "passenger_count": 19,
+                "drive_minutes": 18.61,
+                "distance_km": 7.753,
+                "school_arrival": "06:19"
+              }
+            ],
+            "diagnostics": {
+              "iterations_completed": 1,
+              "evaluations_completed": 9,
+              "stop_reason": "sweep_route_ordering_complete",
+              "dijkstra_diagnostics": {
+                "graph_type": "complete_haversine",
+                "shortest_path_algorithm": "dijkstra",
+                "construction_rule": "nearest_feasible_Z_improving_within_sweep_route",
+                "dijkstra_runs": 8,
+                "shortest_path_cache_hits": 1,
+                "routes_reordered": 0,
+                "routes_retained_as_sweep": 2
+              }
+            }
+          },
+          {
+            "seed": 1101,
+            "runtime_ms": 0.31,
+            "objective_value": 35.5,
+            "total_distance_km": 15.769,
+            "total_travel_time_min": 37.86,
+            "early_arrival_min": 39.47,
+            "late_arrival_min": 0.0,
+            "time_window_violations": 0,
+            "capacity_violations": 0,
+            "route_duration_violations": 0,
+            "school_arrival_violations": 0,
+            "fleet_violations": 0,
+            "vehicles_used": 2,
+            "is_feasible": true,
+            "routes": [
+              {
+                "station_codes": [
+                  "LOC-02",
+                  "LOC-06",
+                  "LOC-12",
+                  "LOC-05",
+                  "LOC-04"
+                ],
+                "passenger_count": 29,
+                "drive_minutes": 19.25,
+                "distance_km": 8.016,
+                "school_arrival": "06:24"
+              },
+              {
+                "station_codes": [
+                  "LOC-03",
+                  "LOC-09",
+                  "LOC-08",
+                  "LOC-15"
+                ],
+                "passenger_count": 19,
+                "drive_minutes": 18.61,
+                "distance_km": 7.753,
+                "school_arrival": "06:19"
+              }
+            ],
+            "diagnostics": {
+              "iterations_completed": 1,
+              "evaluations_completed": 9,
+              "stop_reason": "sweep_route_ordering_complete",
+              "dijkstra_diagnostics": {
+                "graph_type": "complete_haversine",
+                "shortest_path_algorithm": "dijkstra",
+                "construction_rule": "nearest_feasible_Z_improving_within_sweep_route",
+                "dijkstra_runs": 8,
+                "shortest_path_cache_hits": 1,
+                "routes_reordered": 0,
+                "routes_retained_as_sweep": 2
+              }
+            }
+          },
+          {
+            "seed": 1102,
+            "runtime_ms": 0.28,
+            "objective_value": 35.5,
+            "total_distance_km": 15.769,
+            "total_travel_time_min": 37.86,
+            "early_arrival_min": 39.47,
+            "late_arrival_min": 0.0,
+            "time_window_violations": 0,
+            "capacity_violations": 0,
+            "route_duration_violations": 0,
+            "school_arrival_violations": 0,
+            "fleet_violations": 0,
+            "vehicles_used": 2,
+            "is_feasible": true,
+            "routes": [
+              {
+                "station_codes": [
+                  "LOC-02",
+                  "LOC-06",
+                  "LOC-12",
+                  "LOC-05",
+                  "LOC-04"
+                ],
+                "passenger_count": 29,
+                "drive_minutes": 19.25,
+                "distance_km": 8.016,
+                "school_arrival": "06:24"
+              },
+              {
+                "station_codes": [
+                  "LOC-03",
+                  "LOC-09",
+                  "LOC-08",
+                  "LOC-15"
+                ],
+                "passenger_count": 19,
+                "drive_minutes": 18.61,
+                "distance_km": 7.753,
+                "school_arrival": "06:19"
+              }
+            ],
+            "diagnostics": {
+              "iterations_completed": 1,
+              "evaluations_completed": 9,
+              "stop_reason": "sweep_route_ordering_complete",
+              "dijkstra_diagnostics": {
+                "graph_type": "complete_haversine",
+                "shortest_path_algorithm": "dijkstra",
+                "construction_rule": "nearest_feasible_Z_improving_within_sweep_route",
+                "dijkstra_runs": 8,
+                "shortest_path_cache_hits": 1,
+                "routes_reordered": 0,
+                "routes_retained_as_sweep": 2
+              }
+            }
+          },
+          {
+            "seed": 1103,
+            "runtime_ms": 0.28,
+            "objective_value": 35.5,
+            "total_distance_km": 15.769,
+            "total_travel_time_min": 37.86,
+            "early_arrival_min": 39.47,
+            "late_arrival_min": 0.0,
+            "time_window_violations": 0,
+            "capacity_violations": 0,
+            "route_duration_violations": 0,
+            "school_arrival_violations": 0,
+            "fleet_violations": 0,
+            "vehicles_used": 2,
+            "is_feasible": true,
+            "routes": [
+              {
+                "station_codes": [
+                  "LOC-02",
+                  "LOC-06",
+                  "LOC-12",
+                  "LOC-05",
+                  "LOC-04"
+                ],
+                "passenger_count": 29,
+                "drive_minutes": 19.25,
+                "distance_km": 8.016,
+                "school_arrival": "06:24"
+              },
+              {
+                "station_codes": [
+                  "LOC-03",
+                  "LOC-09",
+                  "LOC-08",
+                  "LOC-15"
+                ],
+                "passenger_count": 19,
+                "drive_minutes": 18.61,
+                "distance_km": 7.753,
+                "school_arrival": "06:19"
+              }
+            ],
+            "diagnostics": {
+              "iterations_completed": 1,
+              "evaluations_completed": 9,
+              "stop_reason": "sweep_route_ordering_complete",
+              "dijkstra_diagnostics": {
+                "graph_type": "complete_haversine",
+                "shortest_path_algorithm": "dijkstra",
+                "construction_rule": "nearest_feasible_Z_improving_within_sweep_route",
+                "dijkstra_runs": 8,
+                "shortest_path_cache_hits": 1,
+                "routes_reordered": 0,
+                "routes_retained_as_sweep": 2
+              }
+            }
+          },
+          {
+            "seed": 1104,
+            "runtime_ms": 0.29,
+            "objective_value": 35.5,
+            "total_distance_km": 15.769,
+            "total_travel_time_min": 37.86,
+            "early_arrival_min": 39.47,
+            "late_arrival_min": 0.0,
+            "time_window_violations": 0,
+            "capacity_violations": 0,
+            "route_duration_violations": 0,
+            "school_arrival_violations": 0,
+            "fleet_violations": 0,
+            "vehicles_used": 2,
+            "is_feasible": true,
+            "routes": [
+              {
+                "station_codes": [
+                  "LOC-02",
+                  "LOC-06",
+                  "LOC-12",
+                  "LOC-05",
+                  "LOC-04"
+                ],
+                "passenger_count": 29,
+                "drive_minutes": 19.25,
+                "distance_km": 8.016,
+                "school_arrival": "06:24"
+              },
+              {
+                "station_codes": [
+                  "LOC-03",
+                  "LOC-09",
+                  "LOC-08",
+                  "LOC-15"
+                ],
+                "passenger_count": 19,
+                "drive_minutes": 18.61,
+                "distance_km": 7.753,
+                "school_arrival": "06:19"
+              }
+            ],
+            "diagnostics": {
+              "iterations_completed": 1,
+              "evaluations_completed": 9,
+              "stop_reason": "sweep_route_ordering_complete",
+              "dijkstra_diagnostics": {
+                "graph_type": "complete_haversine",
+                "shortest_path_algorithm": "dijkstra",
+                "construction_rule": "nearest_feasible_Z_improving_within_sweep_route",
+                "dijkstra_runs": 8,
+                "shortest_path_cache_hits": 1,
+                "routes_reordered": 0,
+                "routes_retained_as_sweep": 2
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "CTU-High",
+      "service_date": "2026-11-11",
+      "station_count": 14,
+      "ticket_count": 67,
+      "distance_model": "Haversine at 25 km/h morning speed; no road/traffic API",
+      "time_window_model": "Same session-derived pickup windows as production backend",
+      "sweep_initial": {
+        "objective_value": 62.32,
+        "total_distance_km": 29.47,
+        "total_travel_time_min": 70.73,
+        "early_arrival_min": 65.7,
+        "late_arrival_min": 0.0,
+        "time_window_violations": 0,
+        "capacity_violations": 0,
+        "route_duration_violations": 0,
+        "school_arrival_violations": 0,
+        "fleet_violations": 0,
+        "vehicles_used": 3,
+        "is_feasible": true,
+        "routes": [
+          {
+            "station_codes": [
+              "LOC-02",
+              "LOC-06",
+              "LOC-12",
+              "LOC-14",
+              "LOC-13",
+              "LOC-07"
+            ],
+            "passenger_count": 28,
+            "drive_minutes": 23.48,
+            "distance_km": 9.782,
+            "school_arrival": "06:32"
+          },
+          {
+            "station_codes": [
+              "LOC-05",
+              "LOC-10",
+              "LOC-11",
+              "LOC-04",
+              "LOC-03"
+            ],
+            "passenger_count": 27,
+            "drive_minutes": 33.34,
+            "distance_km": 13.894,
+            "school_arrival": "06:42"
+          },
+          {
+            "station_codes": [
+              "LOC-09",
+              "LOC-08",
+              "LOC-15"
+            ],
+            "passenger_count": 12,
+            "drive_minutes": 13.91,
+            "distance_km": 5.794,
+            "school_arrival": "06:13"
+          }
+        ]
+      },
+      "dijkstra": {
+        "runs": 5,
+        "runtime_ms_mean": 0.55,
+        "objective_mean": 62.02,
+        "objective_stddev": 0.0,
+        "best_run": {
+          "seed": 2100,
+          "runtime_ms": 0.54,
+          "objective_value": 62.02,
+          "total_distance_km": 26.299,
+          "total_travel_time_min": 63.12,
+          "early_arrival_min": 71.44,
+          "late_arrival_min": 0.0,
+          "time_window_violations": 0,
+          "capacity_violations": 0,
+          "route_duration_violations": 0,
+          "school_arrival_violations": 0,
+          "fleet_violations": 0,
+          "vehicles_used": 3,
+          "is_feasible": true,
+          "routes": [
+            {
+              "station_codes": [
+                "LOC-02",
+                "LOC-06",
+                "LOC-12",
+                "LOC-14",
+                "LOC-13",
+                "LOC-07"
+              ],
+              "passenger_count": 28,
+              "drive_minutes": 23.48,
+              "distance_km": 9.782,
+              "school_arrival": "06:32"
+            },
+            {
+              "station_codes": [
+                "LOC-04",
+                "LOC-05",
+                "LOC-10",
+                "LOC-11",
+                "LOC-03"
+              ],
+              "passenger_count": 27,
+              "drive_minutes": 25.73,
+              "distance_km": 10.723,
+              "school_arrival": "06:40"
+            },
+            {
+              "station_codes": [
+                "LOC-09",
+                "LOC-08",
+                "LOC-15"
+              ],
+              "passenger_count": 12,
+              "drive_minutes": 13.91,
+              "distance_km": 5.794,
+              "school_arrival": "06:13"
+            }
+          ],
+          "diagnostics": {
+            "iterations_completed": 1,
+            "evaluations_completed": 14,
+            "stop_reason": "sweep_route_ordering_complete",
+            "dijkstra_diagnostics": {
+              "graph_type": "complete_haversine",
+              "shortest_path_algorithm": "dijkstra",
+              "construction_rule": "nearest_feasible_Z_improving_within_sweep_route",
+              "dijkstra_runs": 12,
+              "shortest_path_cache_hits": 2,
+              "routes_reordered": 1,
+              "routes_retained_as_sweep": 2
+            }
+          }
+        },
+        "all_runs": [
+          {
+            "seed": 2100,
+            "runtime_ms": 0.54,
+            "objective_value": 62.02,
+            "total_distance_km": 26.299,
+            "total_travel_time_min": 63.12,
+            "early_arrival_min": 71.44,
+            "late_arrival_min": 0.0,
+            "time_window_violations": 0,
+            "capacity_violations": 0,
+            "route_duration_violations": 0,
+            "school_arrival_violations": 0,
+            "fleet_violations": 0,
+            "vehicles_used": 3,
+            "is_feasible": true,
+            "routes": [
+              {
+                "station_codes": [
+                  "LOC-02",
+                  "LOC-06",
+                  "LOC-12",
+                  "LOC-14",
+                  "LOC-13",
+                  "LOC-07"
+                ],
+                "passenger_count": 28,
+                "drive_minutes": 23.48,
+                "distance_km": 9.782,
+                "school_arrival": "06:32"
+              },
+              {
+                "station_codes": [
+                  "LOC-04",
+                  "LOC-05",
+                  "LOC-10",
+                  "LOC-11",
+                  "LOC-03"
+                ],
+                "passenger_count": 27,
+                "drive_minutes": 25.73,
+                "distance_km": 10.723,
+                "school_arrival": "06:40"
+              },
+              {
+                "station_codes": [
+                  "LOC-09",
+                  "LOC-08",
+                  "LOC-15"
+                ],
+                "passenger_count": 12,
+                "drive_minutes": 13.91,
+                "distance_km": 5.794,
+                "school_arrival": "06:13"
+              }
+            ],
+            "diagnostics": {
+              "iterations_completed": 1,
+              "evaluations_completed": 14,
+              "stop_reason": "sweep_route_ordering_complete",
+              "dijkstra_diagnostics": {
+                "graph_type": "complete_haversine",
+                "shortest_path_algorithm": "dijkstra",
+                "construction_rule": "nearest_feasible_Z_improving_within_sweep_route",
+                "dijkstra_runs": 12,
+                "shortest_path_cache_hits": 2,
+                "routes_reordered": 1,
+                "routes_retained_as_sweep": 2
+              }
+            }
+          },
+          {
+            "seed": 2101,
+            "runtime_ms": 0.53,
+            "objective_value": 62.02,
+            "total_distance_km": 26.299,
+            "total_travel_time_min": 63.12,
+            "early_arrival_min": 71.44,
+            "late_arrival_min": 0.0,
+            "time_window_violations": 0,
+            "capacity_violations": 0,
+            "route_duration_violations": 0,
+            "school_arrival_violations": 0,
+            "fleet_violations": 0,
+            "vehicles_used": 3,
+            "is_feasible": true,
+            "routes": [
+              {
+                "station_codes": [
+                  "LOC-02",
+                  "LOC-06",
+                  "LOC-12",
+                  "LOC-14",
+                  "LOC-13",
+                  "LOC-07"
+                ],
+                "passenger_count": 28,
+                "drive_minutes": 23.48,
+                "distance_km": 9.782,
+                "school_arrival": "06:32"
+              },
+              {
+                "station_codes": [
+                  "LOC-04",
+                  "LOC-05",
+                  "LOC-10",
+                  "LOC-11",
+                  "LOC-03"
+                ],
+                "passenger_count": 27,
+                "drive_minutes": 25.73,
+                "distance_km": 10.723,
+                "school_arrival": "06:40"
+              },
+              {
+                "station_codes": [
+                  "LOC-09",
+                  "LOC-08",
+                  "LOC-15"
+                ],
+                "passenger_count": 12,
+                "drive_minutes": 13.91,
+                "distance_km": 5.794,
+                "school_arrival": "06:13"
+              }
+            ],
+            "diagnostics": {
+              "iterations_completed": 1,
+              "evaluations_completed": 14,
+              "stop_reason": "sweep_route_ordering_complete",
+              "dijkstra_diagnostics": {
+                "graph_type": "complete_haversine",
+                "shortest_path_algorithm": "dijkstra",
+                "construction_rule": "nearest_feasible_Z_improving_within_sweep_route",
+                "dijkstra_runs": 12,
+                "shortest_path_cache_hits": 2,
+                "routes_reordered": 1,
+                "routes_retained_as_sweep": 2
+              }
+            }
+          },
+          {
+            "seed": 2102,
+            "runtime_ms": 0.62,
+            "objective_value": 62.02,
+            "total_distance_km": 26.299,
+            "total_travel_time_min": 63.12,
+            "early_arrival_min": 71.44,
+            "late_arrival_min": 0.0,
+            "time_window_violations": 0,
+            "capacity_violations": 0,
+            "route_duration_violations": 0,
+            "school_arrival_violations": 0,
+            "fleet_violations": 0,
+            "vehicles_used": 3,
+            "is_feasible": true,
+            "routes": [
+              {
+                "station_codes": [
+                  "LOC-02",
+                  "LOC-06",
+                  "LOC-12",
+                  "LOC-14",
+                  "LOC-13",
+                  "LOC-07"
+                ],
+                "passenger_count": 28,
+                "drive_minutes": 23.48,
+                "distance_km": 9.782,
+                "school_arrival": "06:32"
+              },
+              {
+                "station_codes": [
+                  "LOC-04",
+                  "LOC-05",
+                  "LOC-10",
+                  "LOC-11",
+                  "LOC-03"
+                ],
+                "passenger_count": 27,
+                "drive_minutes": 25.73,
+                "distance_km": 10.723,
+                "school_arrival": "06:40"
+              },
+              {
+                "station_codes": [
+                  "LOC-09",
+                  "LOC-08",
+                  "LOC-15"
+                ],
+                "passenger_count": 12,
+                "drive_minutes": 13.91,
+                "distance_km": 5.794,
+                "school_arrival": "06:13"
+              }
+            ],
+            "diagnostics": {
+              "iterations_completed": 1,
+              "evaluations_completed": 14,
+              "stop_reason": "sweep_route_ordering_complete",
+              "dijkstra_diagnostics": {
+                "graph_type": "complete_haversine",
+                "shortest_path_algorithm": "dijkstra",
+                "construction_rule": "nearest_feasible_Z_improving_within_sweep_route",
+                "dijkstra_runs": 12,
+                "shortest_path_cache_hits": 2,
+                "routes_reordered": 1,
+                "routes_retained_as_sweep": 2
+              }
+            }
+          },
+          {
+            "seed": 2103,
+            "runtime_ms": 0.53,
+            "objective_value": 62.02,
+            "total_distance_km": 26.299,
+            "total_travel_time_min": 63.12,
+            "early_arrival_min": 71.44,
+            "late_arrival_min": 0.0,
+            "time_window_violations": 0,
+            "capacity_violations": 0,
+            "route_duration_violations": 0,
+            "school_arrival_violations": 0,
+            "fleet_violations": 0,
+            "vehicles_used": 3,
+            "is_feasible": true,
+            "routes": [
+              {
+                "station_codes": [
+                  "LOC-02",
+                  "LOC-06",
+                  "LOC-12",
+                  "LOC-14",
+                  "LOC-13",
+                  "LOC-07"
+                ],
+                "passenger_count": 28,
+                "drive_minutes": 23.48,
+                "distance_km": 9.782,
+                "school_arrival": "06:32"
+              },
+              {
+                "station_codes": [
+                  "LOC-04",
+                  "LOC-05",
+                  "LOC-10",
+                  "LOC-11",
+                  "LOC-03"
+                ],
+                "passenger_count": 27,
+                "drive_minutes": 25.73,
+                "distance_km": 10.723,
+                "school_arrival": "06:40"
+              },
+              {
+                "station_codes": [
+                  "LOC-09",
+                  "LOC-08",
+                  "LOC-15"
+                ],
+                "passenger_count": 12,
+                "drive_minutes": 13.91,
+                "distance_km": 5.794,
+                "school_arrival": "06:13"
+              }
+            ],
+            "diagnostics": {
+              "iterations_completed": 1,
+              "evaluations_completed": 14,
+              "stop_reason": "sweep_route_ordering_complete",
+              "dijkstra_diagnostics": {
+                "graph_type": "complete_haversine",
+                "shortest_path_algorithm": "dijkstra",
+                "construction_rule": "nearest_feasible_Z_improving_within_sweep_route",
+                "dijkstra_runs": 12,
+                "shortest_path_cache_hits": 2,
+                "routes_reordered": 1,
+                "routes_retained_as_sweep": 2
+              }
+            }
+          },
+          {
+            "seed": 2104,
+            "runtime_ms": 0.54,
+            "objective_value": 62.02,
+            "total_distance_km": 26.299,
+            "total_travel_time_min": 63.12,
+            "early_arrival_min": 71.44,
+            "late_arrival_min": 0.0,
+            "time_window_violations": 0,
+            "capacity_violations": 0,
+            "route_duration_violations": 0,
+            "school_arrival_violations": 0,
+            "fleet_violations": 0,
+            "vehicles_used": 3,
+            "is_feasible": true,
+            "routes": [
+              {
+                "station_codes": [
+                  "LOC-02",
+                  "LOC-06",
+                  "LOC-12",
+                  "LOC-14",
+                  "LOC-13",
+                  "LOC-07"
+                ],
+                "passenger_count": 28,
+                "drive_minutes": 23.48,
+                "distance_km": 9.782,
+                "school_arrival": "06:32"
+              },
+              {
+                "station_codes": [
+                  "LOC-04",
+                  "LOC-05",
+                  "LOC-10",
+                  "LOC-11",
+                  "LOC-03"
+                ],
+                "passenger_count": 27,
+                "drive_minutes": 25.73,
+                "distance_km": 10.723,
+                "school_arrival": "06:40"
+              },
+              {
+                "station_codes": [
+                  "LOC-09",
+                  "LOC-08",
+                  "LOC-15"
+                ],
+                "passenger_count": 12,
+                "drive_minutes": 13.91,
+                "distance_km": 5.794,
+                "school_arrival": "06:13"
+              }
+            ],
+            "diagnostics": {
+              "iterations_completed": 1,
+              "evaluations_completed": 14,
+              "stop_reason": "sweep_route_ordering_complete",
+              "dijkstra_diagnostics": {
+                "graph_type": "complete_haversine",
+                "shortest_path_algorithm": "dijkstra",
+                "construction_rule": "nearest_feasible_Z_improving_within_sweep_route",
+                "dijkstra_runs": 12,
+                "shortest_path_cache_hits": 2,
+                "routes_reordered": 1,
+                "routes_retained_as_sweep": 2
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "CTU-Concentrated",
+      "service_date": "2026-11-12",
+      "station_count": 8,
+      "ticket_count": 60,
+      "distance_model": "Haversine at 25 km/h morning speed; no road/traffic API",
+      "time_window_model": "Same session-derived pickup windows as production backend",
+      "sweep_initial": {
+        "objective_value": 53.03,
+        "total_distance_km": 10.834,
+        "total_travel_time_min": 26.01,
+        "early_arrival_min": 84.4,
+        "late_arrival_min": 0.0,
+        "time_window_violations": 0,
+        "capacity_violations": 0,
+        "route_duration_violations": 0,
+        "school_arrival_violations": 0,
+        "fleet_violations": 0,
+        "vehicles_used": 3,
+        "is_feasible": true,
+        "routes": [
+          {
+            "station_codes": [
+              "LOC-20",
+              "LOC-06",
+              "LOC-12",
+              "LOC-05",
+              "LOC-18"
+            ],
+            "passenger_count": 26,
+            "drive_minutes": 17.25,
+            "distance_km": 7.184,
+            "school_arrival": "06:28"
+          },
+          {
+            "station_codes": [
+              "LOC-04"
+            ],
+            "passenger_count": 14,
+            "drive_minutes": 1.84,
+            "distance_km": 0.766,
+            "school_arrival": "06:04"
+          },
+          {
+            "station_codes": [
+              "LOC-08",
+              "LOC-15"
+            ],
+            "passenger_count": 20,
+            "drive_minutes": 6.92,
+            "distance_km": 2.884,
+            "school_arrival": "06:11"
+          }
+        ]
+      },
+      "dijkstra": {
+        "runs": 5,
+        "runtime_ms_mean": 0.23,
+        "objective_mean": 53.03,
+        "objective_stddev": 0.0,
+        "best_run": {
+          "seed": 3100,
+          "runtime_ms": 0.23,
+          "objective_value": 53.03,
+          "total_distance_km": 10.834,
+          "total_travel_time_min": 26.01,
+          "early_arrival_min": 84.4,
+          "late_arrival_min": 0.0,
+          "time_window_violations": 0,
+          "capacity_violations": 0,
+          "route_duration_violations": 0,
+          "school_arrival_violations": 0,
+          "fleet_violations": 0,
+          "vehicles_used": 3,
+          "is_feasible": true,
+          "routes": [
+            {
+              "station_codes": [
+                "LOC-20",
+                "LOC-06",
+                "LOC-12",
+                "LOC-05",
+                "LOC-18"
+              ],
+              "passenger_count": 26,
+              "drive_minutes": 17.25,
+              "distance_km": 7.184,
+              "school_arrival": "06:28"
+            },
+            {
+              "station_codes": [
+                "LOC-04"
+              ],
+              "passenger_count": 14,
+              "drive_minutes": 1.84,
+              "distance_km": 0.766,
+              "school_arrival": "06:04"
+            },
+            {
+              "station_codes": [
+                "LOC-08",
+                "LOC-15"
+              ],
+              "passenger_count": 20,
+              "drive_minutes": 6.92,
+              "distance_km": 2.884,
+              "school_arrival": "06:11"
+            }
+          ],
+          "diagnostics": {
+            "iterations_completed": 1,
+            "evaluations_completed": 8,
+            "stop_reason": "sweep_route_ordering_complete",
+            "dijkstra_diagnostics": {
+              "graph_type": "complete_haversine",
+              "shortest_path_algorithm": "dijkstra",
+              "construction_rule": "nearest_feasible_Z_improving_within_sweep_route",
+              "dijkstra_runs": 6,
+              "shortest_path_cache_hits": 2,
+              "routes_reordered": 0,
+              "routes_retained_as_sweep": 3
+            }
+          }
+        },
+        "all_runs": [
+          {
+            "seed": 3100,
+            "runtime_ms": 0.23,
+            "objective_value": 53.03,
+            "total_distance_km": 10.834,
+            "total_travel_time_min": 26.01,
+            "early_arrival_min": 84.4,
+            "late_arrival_min": 0.0,
+            "time_window_violations": 0,
+            "capacity_violations": 0,
+            "route_duration_violations": 0,
+            "school_arrival_violations": 0,
+            "fleet_violations": 0,
+            "vehicles_used": 3,
+            "is_feasible": true,
+            "routes": [
+              {
+                "station_codes": [
+                  "LOC-20",
+                  "LOC-06",
+                  "LOC-12",
+                  "LOC-05",
+                  "LOC-18"
+                ],
+                "passenger_count": 26,
+                "drive_minutes": 17.25,
+                "distance_km": 7.184,
+                "school_arrival": "06:28"
+              },
+              {
+                "station_codes": [
+                  "LOC-04"
+                ],
+                "passenger_count": 14,
+                "drive_minutes": 1.84,
+                "distance_km": 0.766,
+                "school_arrival": "06:04"
+              },
+              {
+                "station_codes": [
+                  "LOC-08",
+                  "LOC-15"
+                ],
+                "passenger_count": 20,
+                "drive_minutes": 6.92,
+                "distance_km": 2.884,
+                "school_arrival": "06:11"
+              }
+            ],
+            "diagnostics": {
+              "iterations_completed": 1,
+              "evaluations_completed": 8,
+              "stop_reason": "sweep_route_ordering_complete",
+              "dijkstra_diagnostics": {
+                "graph_type": "complete_haversine",
+                "shortest_path_algorithm": "dijkstra",
+                "construction_rule": "nearest_feasible_Z_improving_within_sweep_route",
+                "dijkstra_runs": 6,
+                "shortest_path_cache_hits": 2,
+                "routes_reordered": 0,
+                "routes_retained_as_sweep": 3
+              }
+            }
+          },
+          {
+            "seed": 3101,
+            "runtime_ms": 0.23,
+            "objective_value": 53.03,
+            "total_distance_km": 10.834,
+            "total_travel_time_min": 26.01,
+            "early_arrival_min": 84.4,
+            "late_arrival_min": 0.0,
+            "time_window_violations": 0,
+            "capacity_violations": 0,
+            "route_duration_violations": 0,
+            "school_arrival_violations": 0,
+            "fleet_violations": 0,
+            "vehicles_used": 3,
+            "is_feasible": true,
+            "routes": [
+              {
+                "station_codes": [
+                  "LOC-20",
+                  "LOC-06",
+                  "LOC-12",
+                  "LOC-05",
+                  "LOC-18"
+                ],
+                "passenger_count": 26,
+                "drive_minutes": 17.25,
+                "distance_km": 7.184,
+                "school_arrival": "06:28"
+              },
+              {
+                "station_codes": [
+                  "LOC-04"
+                ],
+                "passenger_count": 14,
+                "drive_minutes": 1.84,
+                "distance_km": 0.766,
+                "school_arrival": "06:04"
+              },
+              {
+                "station_codes": [
+                  "LOC-08",
+                  "LOC-15"
+                ],
+                "passenger_count": 20,
+                "drive_minutes": 6.92,
+                "distance_km": 2.884,
+                "school_arrival": "06:11"
+              }
+            ],
+            "diagnostics": {
+              "iterations_completed": 1,
+              "evaluations_completed": 8,
+              "stop_reason": "sweep_route_ordering_complete",
+              "dijkstra_diagnostics": {
+                "graph_type": "complete_haversine",
+                "shortest_path_algorithm": "dijkstra",
+                "construction_rule": "nearest_feasible_Z_improving_within_sweep_route",
+                "dijkstra_runs": 6,
+                "shortest_path_cache_hits": 2,
+                "routes_reordered": 0,
+                "routes_retained_as_sweep": 3
+              }
+            }
+          },
+          {
+            "seed": 3102,
+            "runtime_ms": 0.23,
+            "objective_value": 53.03,
+            "total_distance_km": 10.834,
+            "total_travel_time_min": 26.01,
+            "early_arrival_min": 84.4,
+            "late_arrival_min": 0.0,
+            "time_window_violations": 0,
+            "capacity_violations": 0,
+            "route_duration_violations": 0,
+            "school_arrival_violations": 0,
+            "fleet_violations": 0,
+            "vehicles_used": 3,
+            "is_feasible": true,
+            "routes": [
+              {
+                "station_codes": [
+                  "LOC-20",
+                  "LOC-06",
+                  "LOC-12",
+                  "LOC-05",
+                  "LOC-18"
+                ],
+                "passenger_count": 26,
+                "drive_minutes": 17.25,
+                "distance_km": 7.184,
+                "school_arrival": "06:28"
+              },
+              {
+                "station_codes": [
+                  "LOC-04"
+                ],
+                "passenger_count": 14,
+                "drive_minutes": 1.84,
+                "distance_km": 0.766,
+                "school_arrival": "06:04"
+              },
+              {
+                "station_codes": [
+                  "LOC-08",
+                  "LOC-15"
+                ],
+                "passenger_count": 20,
+                "drive_minutes": 6.92,
+                "distance_km": 2.884,
+                "school_arrival": "06:11"
+              }
+            ],
+            "diagnostics": {
+              "iterations_completed": 1,
+              "evaluations_completed": 8,
+              "stop_reason": "sweep_route_ordering_complete",
+              "dijkstra_diagnostics": {
+                "graph_type": "complete_haversine",
+                "shortest_path_algorithm": "dijkstra",
+                "construction_rule": "nearest_feasible_Z_improving_within_sweep_route",
+                "dijkstra_runs": 6,
+                "shortest_path_cache_hits": 2,
+                "routes_reordered": 0,
+                "routes_retained_as_sweep": 3
+              }
+            }
+          },
+          {
+            "seed": 3103,
+            "runtime_ms": 0.23,
+            "objective_value": 53.03,
+            "total_distance_km": 10.834,
+            "total_travel_time_min": 26.01,
+            "early_arrival_min": 84.4,
+            "late_arrival_min": 0.0,
+            "time_window_violations": 0,
+            "capacity_violations": 0,
+            "route_duration_violations": 0,
+            "school_arrival_violations": 0,
+            "fleet_violations": 0,
+            "vehicles_used": 3,
+            "is_feasible": true,
+            "routes": [
+              {
+                "station_codes": [
+                  "LOC-20",
+                  "LOC-06",
+                  "LOC-12",
+                  "LOC-05",
+                  "LOC-18"
+                ],
+                "passenger_count": 26,
+                "drive_minutes": 17.25,
+                "distance_km": 7.184,
+                "school_arrival": "06:28"
+              },
+              {
+                "station_codes": [
+                  "LOC-04"
+                ],
+                "passenger_count": 14,
+                "drive_minutes": 1.84,
+                "distance_km": 0.766,
+                "school_arrival": "06:04"
+              },
+              {
+                "station_codes": [
+                  "LOC-08",
+                  "LOC-15"
+                ],
+                "passenger_count": 20,
+                "drive_minutes": 6.92,
+                "distance_km": 2.884,
+                "school_arrival": "06:11"
+              }
+            ],
+            "diagnostics": {
+              "iterations_completed": 1,
+              "evaluations_completed": 8,
+              "stop_reason": "sweep_route_ordering_complete",
+              "dijkstra_diagnostics": {
+                "graph_type": "complete_haversine",
+                "shortest_path_algorithm": "dijkstra",
+                "construction_rule": "nearest_feasible_Z_improving_within_sweep_route",
+                "dijkstra_runs": 6,
+                "shortest_path_cache_hits": 2,
+                "routes_reordered": 0,
+                "routes_retained_as_sweep": 3
+              }
+            }
+          },
+          {
+            "seed": 3104,
+            "runtime_ms": 0.23,
+            "objective_value": 53.03,
+            "total_distance_km": 10.834,
+            "total_travel_time_min": 26.01,
+            "early_arrival_min": 84.4,
+            "late_arrival_min": 0.0,
+            "time_window_violations": 0,
+            "capacity_violations": 0,
+            "route_duration_violations": 0,
+            "school_arrival_violations": 0,
+            "fleet_violations": 0,
+            "vehicles_used": 3,
+            "is_feasible": true,
+            "routes": [
+              {
+                "station_codes": [
+                  "LOC-20",
+                  "LOC-06",
+                  "LOC-12",
+                  "LOC-05",
+                  "LOC-18"
+                ],
+                "passenger_count": 26,
+                "drive_minutes": 17.25,
+                "distance_km": 7.184,
+                "school_arrival": "06:28"
+              },
+              {
+                "station_codes": [
+                  "LOC-04"
+                ],
+                "passenger_count": 14,
+                "drive_minutes": 1.84,
+                "distance_km": 0.766,
+                "school_arrival": "06:04"
+              },
+              {
+                "station_codes": [
+                  "LOC-08",
+                  "LOC-15"
+                ],
+                "passenger_count": 20,
+                "drive_minutes": 6.92,
+                "distance_km": 2.884,
+                "school_arrival": "06:11"
+              }
+            ],
+            "diagnostics": {
+              "iterations_completed": 1,
+              "evaluations_completed": 8,
+              "stop_reason": "sweep_route_ordering_complete",
+              "dijkstra_diagnostics": {
+                "graph_type": "complete_haversine",
+                "shortest_path_algorithm": "dijkstra",
+                "construction_rule": "nearest_feasible_Z_improving_within_sweep_route",
+                "dijkstra_runs": 6,
+                "shortest_path_cache_hits": 2,
+                "routes_reordered": 0,
+                "routes_retained_as_sweep": 3
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "CTU-Dispersed",
+      "service_date": "2026-11-13",
+      "station_count": 18,
+      "ticket_count": 66,
+      "distance_model": "Haversine at 25 km/h morning speed; no road/traffic API",
+      "time_window_model": "Same session-derived pickup windows as production backend",
+      "sweep_initial": {
+        "objective_value": 181862.04,
+        "total_distance_km": 40.993,
+        "total_travel_time_min": 98.4,
+        "early_arrival_min": 52.1,
+        "late_arrival_min": 29.5,
+        "time_window_violations": 2,
+        "capacity_violations": 0,
+        "route_duration_violations": 0,
+        "school_arrival_violations": 1,
+        "fleet_violations": 0,
+        "vehicles_used": 3,
+        "is_feasible": false,
+        "routes": [
+          {
+            "station_codes": [
+              "LOC-02",
+              "LOC-06",
+              "LOC-12",
+              "LOC-14",
+              "LOC-13",
+              "LOC-07",
+              "LOC-05"
+            ],
+            "passenger_count": 27,
+            "drive_minutes": 26.88,
+            "distance_km": 11.198,
+            "school_arrival": "06:38"
+          },
+          {
+            "station_codes": [
+              "LOC-19",
+              "LOC-16",
+              "LOC-18",
+              "LOC-10",
+              "LOC-11",
+              "LOC-04",
+              "LOC-03",
+              "LOC-17"
+            ],
+            "passenger_count": 28,
+            "drive_minutes": 57.61,
+            "distance_km": 24.001,
+            "school_arrival": "07:02"
+          },
+          {
+            "station_codes": [
+              "LOC-09",
+              "LOC-08",
+              "LOC-15"
+            ],
+            "passenger_count": 11,
+            "drive_minutes": 13.91,
+            "distance_km": 5.794,
+            "school_arrival": "06:13"
+          }
+        ]
+      },
+      "dijkstra": {
+        "runs": 5,
+        "runtime_ms_mean": 0.94,
+        "objective_mean": 181862.04,
+        "objective_stddev": 0.0,
+        "best_run": {
+          "seed": 4100,
+          "runtime_ms": 0.97,
+          "objective_value": 181862.04,
+          "total_distance_km": 40.993,
+          "total_travel_time_min": 98.4,
+          "early_arrival_min": 52.1,
+          "late_arrival_min": 29.5,
+          "time_window_violations": 2,
+          "capacity_violations": 0,
+          "route_duration_violations": 0,
+          "school_arrival_violations": 1,
+          "fleet_violations": 0,
+          "vehicles_used": 3,
+          "is_feasible": false,
+          "routes": [
+            {
+              "station_codes": [
+                "LOC-02",
+                "LOC-06",
+                "LOC-12",
+                "LOC-14",
+                "LOC-13",
+                "LOC-07",
+                "LOC-05"
+              ],
+              "passenger_count": 27,
+              "drive_minutes": 26.88,
+              "distance_km": 11.198,
+              "school_arrival": "06:38"
+            },
+            {
+              "station_codes": [
+                "LOC-19",
+                "LOC-16",
+                "LOC-18",
+                "LOC-10",
+                "LOC-11",
+                "LOC-04",
+                "LOC-03",
+                "LOC-17"
+              ],
+              "passenger_count": 28,
+              "drive_minutes": 57.61,
+              "distance_km": 24.001,
+              "school_arrival": "07:02"
+            },
+            {
+              "station_codes": [
+                "LOC-09",
+                "LOC-08",
+                "LOC-15"
+              ],
+              "passenger_count": 11,
+              "drive_minutes": 13.91,
+              "distance_km": 5.794,
+              "school_arrival": "06:13"
+            }
+          ],
+          "diagnostics": {
+            "iterations_completed": 1,
+            "evaluations_completed": 18,
+            "stop_reason": "sweep_route_ordering_complete",
+            "dijkstra_diagnostics": {
+              "graph_type": "complete_haversine",
+              "shortest_path_algorithm": "dijkstra",
+              "construction_rule": "nearest_feasible_Z_improving_within_sweep_route",
+              "dijkstra_runs": 15,
+              "shortest_path_cache_hits": 2,
+              "routes_reordered": 0,
+              "routes_retained_as_sweep": 3
+            }
+          }
+        },
+        "all_runs": [
+          {
+            "seed": 4100,
+            "runtime_ms": 0.97,
+            "objective_value": 181862.04,
+            "total_distance_km": 40.993,
+            "total_travel_time_min": 98.4,
+            "early_arrival_min": 52.1,
+            "late_arrival_min": 29.5,
+            "time_window_violations": 2,
+            "capacity_violations": 0,
+            "route_duration_violations": 0,
+            "school_arrival_violations": 1,
+            "fleet_violations": 0,
+            "vehicles_used": 3,
+            "is_feasible": false,
+            "routes": [
+              {
+                "station_codes": [
+                  "LOC-02",
+                  "LOC-06",
+                  "LOC-12",
+                  "LOC-14",
+                  "LOC-13",
+                  "LOC-07",
+                  "LOC-05"
+                ],
+                "passenger_count": 27,
+                "drive_minutes": 26.88,
+                "distance_km": 11.198,
+                "school_arrival": "06:38"
+              },
+              {
+                "station_codes": [
+                  "LOC-19",
+                  "LOC-16",
+                  "LOC-18",
+                  "LOC-10",
+                  "LOC-11",
+                  "LOC-04",
+                  "LOC-03",
+                  "LOC-17"
+                ],
+                "passenger_count": 28,
+                "drive_minutes": 57.61,
+                "distance_km": 24.001,
+                "school_arrival": "07:02"
+              },
+              {
+                "station_codes": [
+                  "LOC-09",
+                  "LOC-08",
+                  "LOC-15"
+                ],
+                "passenger_count": 11,
+                "drive_minutes": 13.91,
+                "distance_km": 5.794,
+                "school_arrival": "06:13"
+              }
+            ],
+            "diagnostics": {
+              "iterations_completed": 1,
+              "evaluations_completed": 18,
+              "stop_reason": "sweep_route_ordering_complete",
+              "dijkstra_diagnostics": {
+                "graph_type": "complete_haversine",
+                "shortest_path_algorithm": "dijkstra",
+                "construction_rule": "nearest_feasible_Z_improving_within_sweep_route",
+                "dijkstra_runs": 15,
+                "shortest_path_cache_hits": 2,
+                "routes_reordered": 0,
+                "routes_retained_as_sweep": 3
+              }
+            }
+          },
+          {
+            "seed": 4101,
+            "runtime_ms": 0.93,
+            "objective_value": 181862.04,
+            "total_distance_km": 40.993,
+            "total_travel_time_min": 98.4,
+            "early_arrival_min": 52.1,
+            "late_arrival_min": 29.5,
+            "time_window_violations": 2,
+            "capacity_violations": 0,
+            "route_duration_violations": 0,
+            "school_arrival_violations": 1,
+            "fleet_violations": 0,
+            "vehicles_used": 3,
+            "is_feasible": false,
+            "routes": [
+              {
+                "station_codes": [
+                  "LOC-02",
+                  "LOC-06",
+                  "LOC-12",
+                  "LOC-14",
+                  "LOC-13",
+                  "LOC-07",
+                  "LOC-05"
+                ],
+                "passenger_count": 27,
+                "drive_minutes": 26.88,
+                "distance_km": 11.198,
+                "school_arrival": "06:38"
+              },
+              {
+                "station_codes": [
+                  "LOC-19",
+                  "LOC-16",
+                  "LOC-18",
+                  "LOC-10",
+                  "LOC-11",
+                  "LOC-04",
+                  "LOC-03",
+                  "LOC-17"
+                ],
+                "passenger_count": 28,
+                "drive_minutes": 57.61,
+                "distance_km": 24.001,
+                "school_arrival": "07:02"
+              },
+              {
+                "station_codes": [
+                  "LOC-09",
+                  "LOC-08",
+                  "LOC-15"
+                ],
+                "passenger_count": 11,
+                "drive_minutes": 13.91,
+                "distance_km": 5.794,
+                "school_arrival": "06:13"
+              }
+            ],
+            "diagnostics": {
+              "iterations_completed": 1,
+              "evaluations_completed": 18,
+              "stop_reason": "sweep_route_ordering_complete",
+              "dijkstra_diagnostics": {
+                "graph_type": "complete_haversine",
+                "shortest_path_algorithm": "dijkstra",
+                "construction_rule": "nearest_feasible_Z_improving_within_sweep_route",
+                "dijkstra_runs": 15,
+                "shortest_path_cache_hits": 2,
+                "routes_reordered": 0,
+                "routes_retained_as_sweep": 3
+              }
+            }
+          },
+          {
+            "seed": 4102,
+            "runtime_ms": 0.94,
+            "objective_value": 181862.04,
+            "total_distance_km": 40.993,
+            "total_travel_time_min": 98.4,
+            "early_arrival_min": 52.1,
+            "late_arrival_min": 29.5,
+            "time_window_violations": 2,
+            "capacity_violations": 0,
+            "route_duration_violations": 0,
+            "school_arrival_violations": 1,
+            "fleet_violations": 0,
+            "vehicles_used": 3,
+            "is_feasible": false,
+            "routes": [
+              {
+                "station_codes": [
+                  "LOC-02",
+                  "LOC-06",
+                  "LOC-12",
+                  "LOC-14",
+                  "LOC-13",
+                  "LOC-07",
+                  "LOC-05"
+                ],
+                "passenger_count": 27,
+                "drive_minutes": 26.88,
+                "distance_km": 11.198,
+                "school_arrival": "06:38"
+              },
+              {
+                "station_codes": [
+                  "LOC-19",
+                  "LOC-16",
+                  "LOC-18",
+                  "LOC-10",
+                  "LOC-11",
+                  "LOC-04",
+                  "LOC-03",
+                  "LOC-17"
+                ],
+                "passenger_count": 28,
+                "drive_minutes": 57.61,
+                "distance_km": 24.001,
+                "school_arrival": "07:02"
+              },
+              {
+                "station_codes": [
+                  "LOC-09",
+                  "LOC-08",
+                  "LOC-15"
+                ],
+                "passenger_count": 11,
+                "drive_minutes": 13.91,
+                "distance_km": 5.794,
+                "school_arrival": "06:13"
+              }
+            ],
+            "diagnostics": {
+              "iterations_completed": 1,
+              "evaluations_completed": 18,
+              "stop_reason": "sweep_route_ordering_complete",
+              "dijkstra_diagnostics": {
+                "graph_type": "complete_haversine",
+                "shortest_path_algorithm": "dijkstra",
+                "construction_rule": "nearest_feasible_Z_improving_within_sweep_route",
+                "dijkstra_runs": 15,
+                "shortest_path_cache_hits": 2,
+                "routes_reordered": 0,
+                "routes_retained_as_sweep": 3
+              }
+            }
+          },
+          {
+            "seed": 4103,
+            "runtime_ms": 0.95,
+            "objective_value": 181862.04,
+            "total_distance_km": 40.993,
+            "total_travel_time_min": 98.4,
+            "early_arrival_min": 52.1,
+            "late_arrival_min": 29.5,
+            "time_window_violations": 2,
+            "capacity_violations": 0,
+            "route_duration_violations": 0,
+            "school_arrival_violations": 1,
+            "fleet_violations": 0,
+            "vehicles_used": 3,
+            "is_feasible": false,
+            "routes": [
+              {
+                "station_codes": [
+                  "LOC-02",
+                  "LOC-06",
+                  "LOC-12",
+                  "LOC-14",
+                  "LOC-13",
+                  "LOC-07",
+                  "LOC-05"
+                ],
+                "passenger_count": 27,
+                "drive_minutes": 26.88,
+                "distance_km": 11.198,
+                "school_arrival": "06:38"
+              },
+              {
+                "station_codes": [
+                  "LOC-19",
+                  "LOC-16",
+                  "LOC-18",
+                  "LOC-10",
+                  "LOC-11",
+                  "LOC-04",
+                  "LOC-03",
+                  "LOC-17"
+                ],
+                "passenger_count": 28,
+                "drive_minutes": 57.61,
+                "distance_km": 24.001,
+                "school_arrival": "07:02"
+              },
+              {
+                "station_codes": [
+                  "LOC-09",
+                  "LOC-08",
+                  "LOC-15"
+                ],
+                "passenger_count": 11,
+                "drive_minutes": 13.91,
+                "distance_km": 5.794,
+                "school_arrival": "06:13"
+              }
+            ],
+            "diagnostics": {
+              "iterations_completed": 1,
+              "evaluations_completed": 18,
+              "stop_reason": "sweep_route_ordering_complete",
+              "dijkstra_diagnostics": {
+                "graph_type": "complete_haversine",
+                "shortest_path_algorithm": "dijkstra",
+                "construction_rule": "nearest_feasible_Z_improving_within_sweep_route",
+                "dijkstra_runs": 15,
+                "shortest_path_cache_hits": 2,
+                "routes_reordered": 0,
+                "routes_retained_as_sweep": 3
+              }
+            }
+          },
+          {
+            "seed": 4104,
+            "runtime_ms": 0.92,
+            "objective_value": 181862.04,
+            "total_distance_km": 40.993,
+            "total_travel_time_min": 98.4,
+            "early_arrival_min": 52.1,
+            "late_arrival_min": 29.5,
+            "time_window_violations": 2,
+            "capacity_violations": 0,
+            "route_duration_violations": 0,
+            "school_arrival_violations": 1,
+            "fleet_violations": 0,
+            "vehicles_used": 3,
+            "is_feasible": false,
+            "routes": [
+              {
+                "station_codes": [
+                  "LOC-02",
+                  "LOC-06",
+                  "LOC-12",
+                  "LOC-14",
+                  "LOC-13",
+                  "LOC-07",
+                  "LOC-05"
+                ],
+                "passenger_count": 27,
+                "drive_minutes": 26.88,
+                "distance_km": 11.198,
+                "school_arrival": "06:38"
+              },
+              {
+                "station_codes": [
+                  "LOC-19",
+                  "LOC-16",
+                  "LOC-18",
+                  "LOC-10",
+                  "LOC-11",
+                  "LOC-04",
+                  "LOC-03",
+                  "LOC-17"
+                ],
+                "passenger_count": 28,
+                "drive_minutes": 57.61,
+                "distance_km": 24.001,
+                "school_arrival": "07:02"
+              },
+              {
+                "station_codes": [
+                  "LOC-09",
+                  "LOC-08",
+                  "LOC-15"
+                ],
+                "passenger_count": 11,
+                "drive_minutes": 13.91,
+                "distance_km": 5.794,
+                "school_arrival": "06:13"
+              }
+            ],
+            "diagnostics": {
+              "iterations_completed": 1,
+              "evaluations_completed": 18,
+              "stop_reason": "sweep_route_ordering_complete",
+              "dijkstra_diagnostics": {
+                "graph_type": "complete_haversine",
+                "shortest_path_algorithm": "dijkstra",
+                "construction_rule": "nearest_feasible_Z_improving_within_sweep_route",
+                "dijkstra_runs": 15,
+                "shortest_path_cache_hits": 2,
+                "routes_reordered": 0,
+                "routes_retained_as_sweep": 3
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

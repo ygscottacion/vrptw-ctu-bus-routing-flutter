@@ -1,10 +1,10 @@
-# Thực nghiệm CTU mô phỏng: Sweep + Tabu, Sweep + ALNS và Sweep + GVNS
+# Thực nghiệm CTU mô phỏng: Sweep + Tabu, Sweep + ALNS, Sweep + GVNS và Sweep + Dijkstra
 
 ## 1. Phạm vi, nguồn dữ liệu và khả năng tái lập
 
 Thực nghiệm dùng năm **kịch bản CTU mô phỏng dựa trên vị trí thực**. Depot và tọa độ các trạm `LOC-02` đến `LOC-20` được chép từ dữ liệu vị trí của hệ thống CTU. Demand tại trạm được thiết kế nhân tạo; không có profile, tên sinh viên, ticket, QR code hay thao tác đọc/ghi cơ sở dữ liệu nào được dùng. Vì vậy, đây không phải kết quả trên hành vi đặt vé thật.
 
-Mỗi cặp `scenario × seed` chạy Tabu, ALNS và GVNS độc lập với budget 5 giây. Có năm seed `100`--`104`, nên có `5 × 5 × 3 = 75` lần chạy thuật toán. JSON nguồn theo từng seed nằm trong `backend/evidence/ctu/runs/`, có tên `ctu_<scenario>_three_algorithms_seed_<seed>.json`.
+Tabu, ALNS và GVNS đã chạy độc lập với budget 5 giây trên năm seed `100`--`104`, tương ứng `5 × 5 × 3 = 75` lần chạy. Sweep + Dijkstra được bổ sung sau đó trên cùng năm scenario và năm seed (`25` lần chạy); runner Dijkstra-only không gọi lại ba solver cũ. JSON nguồn Dijkstra nằm tại `backend/evidence/ctu/ctu_sweep_dijkstra_5seeds.json`.
 
 ### 1.1. Cấu hình vận hành chung
 
@@ -37,14 +37,14 @@ Khoảng cách dùng Haversine. Travel time cho `MORNING_1` dùng vận tốc c�
 
 ## 2. Protocol và cấu hình thuật toán
 
-Cả ba thuật toán nhận đúng cùng nghiệm đầu Sweep: trạm được sắp theo góc cực quanh depot, sau đó tách tuyến khi vượt capacity hoặc ước lượng driving duration. Tất cả dùng cùng evaluator offline. Feasible nghĩa là `capacity_violations`, `time_window_violations`, `route_duration_violations`, `school_arrival_violations` và `fleet_violations` đều bằng 0.
+Cả bốn phương pháp nhận đúng cùng nghiệm đầu Sweep: trạm được sắp theo góc cực quanh depot, sau đó tách tuyến khi vượt capacity hoặc ước lượng driving duration. Tất cả dùng cùng evaluator offline. Feasible nghĩa là `capacity_violations`, `time_window_violations`, `route_duration_violations`, `school_arrival_violations` và `fleet_violations` đều bằng 0.
 
-| Thành phần | Tabu benchmark offline | ALNS benchmark offline | GVNS benchmark offline |
-|---|---|---|---|
-| Nghiệm đầu | Sweep chung | Sweep chung | Sweep chung |
-| Cơ chế chính | 2-opt, swap, relocate; tabu tenure động và aspiration | Random/worst removal; greedy/regret insertion; adaptive weights và SA acceptance | Shaking `relocate_1`, `swap_1`, `relocate_2_3`; VND với 2-opt, swap, relocate |
-| Kiểm soát candidate | Tối đa 120 move/iteration | Destroy 12--30% số trạm, repair lại | Tối đa 120 move cho mỗi VND neighborhood |
-| Seed/budget | 100--104; 5 giây | 100--104; 5 giây | 100--104; 5 giây |
+| Thành phần | Tabu benchmark offline | ALNS benchmark offline | GVNS benchmark offline | Dijkstra benchmark offline |
+|---|---|---|---|---|
+| Nghiệm đầu | Sweep chung | Sweep chung | Sweep chung | Sweep chung |
+| Cơ chế chính | 2-opt, swap, relocate; tabu tenure động và aspiration | Random/worst removal; greedy/regret insertion; adaptive weights và SA acceptance | Shaking `relocate_1`, `swap_1`, `relocate_2_3`; VND với 2-opt, swap, relocate | Dijkstra sắp thứ tự trạm trong từng cụm Sweep; không chuyển trạm giữa route |
+| Kiểm soát candidate | Tối đa 120 move/iteration | Destroy 12--30% số trạm, repair lại | Tối đa 120 move cho mỗi VND neighborhood | Nearest-feasible theo chi phí Dijkstra; chỉ nhận route nếu giảm Z |
+| Seed/budget | 100--104; 5 giây | 100--104; 5 giây | 100--104; 5 giây | 100--104; kết thúc sau một lượt sắp thứ tự |
 
 `Z` là objective nội bộ của evaluator CTU, gồm distance, waiting và penalty ràng buộc. Với nghiệm feasible, bảng ưu tiên đọc theo feasibility, số xe rồi distance; `Z` được giữ để kiểm chứng hành vi tìm kiếm, không thay thế distance.
 
@@ -53,6 +53,12 @@ Lệnh tái lập một lần chạy:
 ```powershell
 cd D:\NCKH2026\vrptw-ctu-bus-routing-flutter\backend
 python data/ctu_algorithms_benchmark.py --scenario CTU-High --iterations 1000000 --runs 1 --seed 100 --max-runtime-seconds 5 --candidates-per-neighborhood 120 --output evidence/ctu/runs/ctu_high_three_algorithms_seed_100.json
+```
+
+Lệnh chỉ chạy Dijkstra, không chạy lại Tabu/ALNS/GVNS:
+
+```powershell
+python data/ctu_algorithms_benchmark.py --algorithm dijkstra --runs 5 --seed 100 --output evidence/ctu/ctu_sweep_dijkstra_5seeds.json
 ```
 
 ## 3. Bảng kết quả chính
@@ -64,20 +70,35 @@ Mỗi giá trị là trung bình ± độ lệch chuẩn mẫu của năm seed. 
 | CTU-Low | 6 | 24 | Có | Tabu | 5/5 | 1.00 ± 0.00 | 7.358 ± 0.000 | 19.47 ± 0.00 | 5.000 ± 0.000 | 2844 ± 48 | 12.21% |
 |  |  |  |  | ALNS | 5/5 | 1.00 ± 0.00 | 7.358 ± 0.000 | 19.48 ± 0.03 | 5.000 ± 0.000 | 9412 ± 514 | 12.21% |
 |  |  |  |  | GVNS | 5/5 | 1.00 ± 0.00 | 7.358 ± 0.000 | 19.47 ± 0.00 | 5.000 ± 0.000 | 1429 ± 235 | 12.21% |
+|  |  |  |  | Dijkstra | 5/5 | 1.00 ± 0.00 | 8.381 ± 0.000 | 20.59 ± 0.00 | <0.001 ± 0.000 | 1 | 0.00% |
 | CTU-Medium | 9 | 48 | Có | Tabu | 5/5 | 2.00 ± 0.00 | 14.505 ± 0.000 | 34.24 ± 0.00 | 5.000 ± 0.000 | 856 ± 67 | 8.02% |
 |  |  |  |  | ALNS | 5/5 | 2.00 ± 0.00 | 14.505 ± 0.000 | 34.24 ± 0.00 | 5.002 ± 0.001 | 2726 ± 144 | 8.02% |
 |  |  |  |  | GVNS | 5/5 | 2.00 ± 0.00 | 14.505 ± 0.000 | 34.24 ± 0.00 | 5.000 ± 0.000 | 262 ± 14 | 8.02% |
+|  |  |  |  | Dijkstra | 5/5 | 2.00 ± 0.00 | 15.769 ± 0.000 | 35.50 ± 0.00 | <0.001 ± 0.000 | 1 | 0.00% |
 | CTU-High | 14 | 67 | Có | Tabu | 5/5 | 3.00 ± 0.00 | 28.137 ± 0.000 | 51.16 ± 0.00 | 5.000 ± 0.000 | 550 ± 65 | 4.50% |
 |  |  |  |  | ALNS | 5/5 | 3.00 ± 0.00 | **24.479 ± 0.000** | **50.40 ± 0.00** | 5.003 ± 0.002 | 591 ± 23 | **16.94%** |
 |  |  |  |  | GVNS | 5/5 | 3.00 ± 0.00 | 25.176 ± 1.407 | 50.52 ± 0.16 | 5.000 ± 0.000 | 73 ± 5 | 14.58% |
+|  |  |  |  | Dijkstra | 5/5 | 3.00 ± 0.00 | 26.299 ± 0.000 | 62.02 ± 0.00 | <0.001 ± 0.000 | 1 | 10.76% |
 | CTU-Concentrated | 8 | 60 | Có | Tabu | 5/5 | 3.00 ± 0.00 | 10.808 ± 0.000 | 47.40 ± 0.00 | 5.000 ± 0.000 | 1080 ± 37 | 0.24% |
 |  |  |  |  | ALNS | 5/5 | 3.00 ± 0.00 | 10.808 ± 0.000 | 47.40 ± 0.00 | 5.001 ± 0.001 | 3273 ± 113 | 0.24% |
 |  |  |  |  | GVNS | 5/5 | 3.00 ± 0.00 | 10.808 ± 0.000 | 47.40 ± 0.00 | 5.000 ± 0.000 | 399 ± 17 | 0.24% |
+|  |  |  |  | Dijkstra | 5/5 | 3.00 ± 0.00 | 10.834 ± 0.000 | 53.03 ± 0.00 | <0.001 ± 0.000 | 1 | 0.00% |
 | CTU-Dispersed | 18 | 66 | Không | Tabu | 5/5 | 3.00 ± 0.00 | **35.248 ± 0.108** | **51.45 ± 0.11** | 5.000 ± 0.000 | 484 ± 23 | Không áp dụng* |
 |  |  |  |  | ALNS | 5/5 | 3.00 ± 0.00 | 35.441 ± 0.000 | 51.64 ± 0.00 | 5.013 ± 0.004 | 255 ± 12 | Không áp dụng* |
 |  |  |  |  | GVNS | 5/5 | 3.00 ± 0.00 | 35.377 ± 0.395 | 51.58 ± 0.39 | 5.000 ± 0.000 | 41 ± 3 | Không áp dụng* |
+|  |  |  |  | Dijkstra | 0/5 | 3.00 ± 0.00 | 40.993 ± 0.000 | 181862.04 ± 0.00 | <0.001 ± 0.000 | 1 | Không áp dụng* |
 
-`*` Sweep CTU-Dispersed không feasible: 2 vi phạm time window và 1 vi phạm deadline; `Z = 181862.04` chủ yếu do penalty. Cả ba thuật toán khôi phục được nghiệm feasible.
+`*` Sweep CTU-Dispersed không feasible: 2 vi phạm time window và 1 vi phạm deadline; `Z = 181862.04` chủ yếu do penalty. Tabu, ALNS và GVNS tái phân tuyến nên khôi phục được feasibility. Dijkstra chỉ được sắp thứ tự trong cụm Sweep cố định, nên giữ nguyên nghiệm Sweep không feasible ở scenario này.
+
+### 3.1. Giải thích riêng kết quả Sweep + Dijkstra
+
+Dijkstra không tự giải bài toán phân xe/phân cụm. Với mỗi route do Sweep tạo, nó dùng Haversine shortest-path cost để chọn station gần nhất còn lại trong **chính route đó**. Route Dijkstra chỉ được chấp nhận khi đồng thời feasible và làm `Z` nhỏ hơn route Sweep; nếu không, route Sweep được giữ nguyên. Vì vậy Dijkstra không làm mất station, không làm tăng số xe và không làm ảnh hưởng kết quả ba solver cũ.
+
+- **Low, Medium, Concentrated:** Dijkstra không tìm được thứ tự nào làm `Z` tốt hơn, nên giữ nguyên Sweep. Vì vậy improvement là `0.00%`.
+- **High:** Dijkstra sắp lại một trong ba route Sweep, giảm distance từ `29.470` xuống `26.299 km` (`10.76%`) và giảm `Z` từ `62.32` xuống `62.02`. Tuy nhiên ALNS vẫn tốt hơn về distance và Z vì có thể chuyển station giữa nhiều route.
+- **Dispersed:** Sweep ban đầu không feasible. Dijkstra bị giới hạn không đổi station giữa route nên không thể sửa phân cụm gây trễ time window/deadline; kết quả vẫn có 2 time-window violation và 1 school-arrival violation. Không tính improvement trong trường hợp này.
+
+Runtime Dijkstra nhỏ hơn 1 ms vì chỉ thực hiện một lượt sắp thứ tự, không chạy local search và không cố dùng hết budget 5 giây. `Iteration = 1` không thể so trực tiếp với iteration của Tabu, ALNS hoặc GVNS.
 
 ## 4. Cách các số liệu được tạo ra và cách kiểm chứng
 
@@ -158,21 +179,21 @@ Các tuyến dưới đây trích từ JSON evidence seed 100. Chúng là ví d�
 
 **CTU-Dispersed.** Có 18 trạm phân tán, total demand 66 nên cần ba xe. Sweep theo góc tạo baseline `40.993 km` nhưng không xét đầy đủ time window tại thời điểm xây dựng, dẫn đến 2 time-window và 1 school-deadline violation. Ba metaheuristic chấm lại bằng evaluator đầy đủ và tái phân tuyến để loại toàn bộ violation. Tabu/GVNS có thể cùng tìm cấu trúc `35.200 km` ở một số seed; ALNS có cấu trúc feasible khác, dài hơn `35.441 km`. Trung bình Tabu `35.248 km` tốt hơn GVNS `35.377 km` chỉ `0.129 km` (0.37%); SD GVNS `0.395 km` cho thấy đây là kết quả nhạy seed, nên không đủ căn cứ khẳng định Tabu ưu việt tuyệt đối.
 
-## 5. Phân tích kết quả sau khi thêm GVNS
+## 5. Phân tích kết quả sau khi thêm GVNS và Dijkstra
 
-1. **Feasibility và số xe.** Cả 75 lần chạy đều feasible. Cả ba dùng cùng số xe trên từng scenario: Low 1 xe, Medium 2 xe, High/Concentrated/Dispersed 3 xe. Vì vậy, distance là chỉ số phân biệt chất lượng chính trong các kết quả này.
+1. **Feasibility và số xe.** Cả 75 lần chạy của Tabu, ALNS và GVNS đều feasible. Dijkstra feasible ở cả năm seed của Low, Medium, High, Concentrated; riêng Dispersed là `0/5` vì giữ nguyên cụm Sweep không khả thi. Trên các scenario feasible, mọi phương pháp đều dùng cùng số xe: Low 1 xe, Medium 2 xe, High/Concentrated 3 xe. Vì vậy, `Z` và distance là chỉ số phân biệt chất lượng chính.
 
-2. **Các kịch bản hòa.** Low, Medium và Concentrated hòa hoàn toàn về distance giữa ba thuật toán. Đây không chứng minh ba phương pháp tương đương nói chung; ở các scenario nhỏ/cấu trúc chặt, capacity và time window đã giới hạn rất mạnh số cấu trúc tuyến khả thi tốt.
+2. **Các kịch bản hòa.** Low, Medium và Concentrated hòa hoàn toàn về distance giữa Tabu, ALNS và GVNS. Dijkstra giữ nguyên Sweep ở cả ba kịch bản nên kém hơn ba solver tìm kiếm ở Low/Medium, và bằng Sweep ở Concentrated. Đây không chứng minh các phương pháp tương đương nói chung; ở các scenario nhỏ/cấu trúc chặt, capacity và time window đã giới hạn rất mạnh số cấu trúc tuyến khả thi tốt.
 
 3. **CTU-High.** ALNS tốt nhất và ổn định nhất: 24.479 km ở cả năm seed. GVNS đạt trung bình 25.176 km, tốt hơn Tabu 28.137 km nhưng có độ lệch chuẩn 1.407 km. Cơ chế Shaking + VND cho phép GVNS thoát local optimum do Sweep tạo ra, nhưng các bước local search vẫn phụ thuộc mạnh vào vị trí Shaking/seed. ALNS có ưu thế vì destroy--repair có thể tái cấu trúc nhiều trạm cùng lúc.
 
 4. **CTU-Dispersed.** Sweep ban đầu không feasible, nên bài toán trước hết là khôi phục feasibility. Tabu đạt distance trung bình tốt nhất 35.248 km. GVNS rất gần (35.377 km, chênh 0.129 km hay khoảng 0.37% so với Tabu) nhưng biến thiên lớn hơn; ALNS đạt 35.441 km. Đây là chênh lệch nhỏ, không đủ để kết luận Tabu vượt trội tuyệt đối.
 
-5. **Runtime và iterations.** Ba solver đều bị chặn ở xấp xỉ 5 giây. ALNS vượt nhẹ vài mili-giây do chỉ kiểm tra deadline giữa iteration và hoàn tất repair đang chạy. Iteration không là đơn vị so sánh công bằng: một vòng GVNS thực hiện Shaking và có thể quét tối đa 120 candidate cho mỗi trong ba VND neighborhood; một vòng Tabu/ALNS có chi phí khác. GVNS có ít outer iteration hơn, nhất là High/Dispersed, nhưng vẫn chấm hàng chục nghìn candidate trong 5 giây.
+5. **Runtime và iterations.** Tabu, ALNS và GVNS đều bị chặn ở xấp xỉ 5 giây. ALNS vượt nhẹ vài mili-giây do chỉ kiểm tra deadline giữa iteration và hoàn tất repair đang chạy. Dijkstra hoàn tất dưới 1 ms vì chỉ sắp thứ tự một lần và không chạy local search; do đó runtime/iteration của nó không so trực tiếp với ba metaheuristic. Ngay cả giữa Tabu, ALNS và GVNS, iteration cũng không là đơn vị so sánh công bằng: một vòng GVNS thực hiện Shaking và có thể quét tối đa 120 candidate cho mỗi trong ba VND neighborhood; một vòng Tabu/ALNS có chi phí khác.
 
 ## 6. Kết luận hiện tại
 
-Việc thêm GVNS xác nhận rằng Tabu không phải lúc nào cũng cho khoảng cách nhỏ nhất: ALNS thắng rõ ở CTU-High, còn GVNS là phương án cạnh tranh và vượt Tabu trung bình ở CTU-High. Tuy vậy, Tabu tốt nhất trên CTU-Dispersed, và ba thuật toán hòa trên ba scenario còn lại. Do tất cả đều feasible và số xe không khác, kết luận khách quan là **không có một thuật toán duy nhất thắng nhất quán trên cả năm scenario**.
+Việc thêm GVNS xác nhận rằng Tabu không phải lúc nào cũng cho khoảng cách nhỏ nhất: ALNS thắng rõ ở CTU-High, còn GVNS là phương án cạnh tranh và vượt Tabu trung bình ở CTU-High. Tabu tốt nhất trên CTU-Dispersed, và ba metaheuristic hòa trên ba scenario còn lại. Sweep + Dijkstra là baseline xây dựng tuyến rất nhanh: nó chỉ cải thiện được High, bằng Sweep ở ba scenario và không khôi phục được tính khả thi của Dispersed. Do đó, Dijkstra phù hợp để đối chiếu vai trò của phép tìm đường/cải thiện thứ tự cục bộ, không phải solver thay thế metaheuristic cho VRPTW CTU.
 
 Giữ Sweep + Tabu Search làm solver production hiện tại vẫn hợp lý vì Tabu đã tích hợp với `StudentRoutingService`, matrix provider, RouteJob, RouteValidator và luồng gán ticket. ALNS và GVNS tại đây chỉ là benchmark offline: dùng demand giả lập, Haversine/static speed và không đi qua pipeline production. Kết quả mới là cơ sở để xem ALNS/GVNS như ứng viên nâng cấp, không phải căn cứ để thay solver production ngay.
 
